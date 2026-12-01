@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="charter">
+  <title>The Living Book 3D: Model Risiko Audit & Perencanaan Bukti (Fase 1)</title>
+
+  <!-- Typography: Libre Caslon Text, Inter, & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Allowed CDN Dependencies -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM TOKENS — CHARTER STYLE (Stewardship in Navy and Brass)
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+
+      /* Page and book surfaces */
+      --background: #1e1916;                  /* Virtual dark mahogany desk surface */
+      --desk-wood-edge: #15110f;
+      --book-edge: #d2c09b;                   /* Gilt book paper edge */
+      --book-spine: #0d1527;                  /* Dark navy leather spine */
+      --paper-cream: #f7f4ec;                /* Authentic warm cream reading paper */
+      --paper-cream-alt: #fdfbf7;            /* Lighter paper card highlight */
+      --surface-container-low: #fffdf8;      /* Leaf cards */
+      --surface-container: #ece5d4;          /* Deeper cream fill */
+      --surface-container-high: #e3dac4;     /* Table header & highlight */
+
+      /* Ink and Typography */
+      --on-surface: #1c1f26;                 /* Near-black book ink */
+      --on-surface-variant: #4f5360;         /* Graphite secondary ink */
+      --on-surface-muted: #747885;           /* Soft metadata ink */
+
+      /* Gilt, Brass and Frame Accents */
+      --outline: #b08d57;                    /* Burnished brass */
+      --outline-variant: #d9cfb8;            /* Pale brass hairline */
+      --outline-dark: #7a5e30;               /* Deep antique brass */
+
+      /* Institutional Accents */
+      --primary: #14213d;                    /* Deep Navy */
+      --on-primary: #f7f4ec;                 /* Cream on Navy */
+      --primary-container: #e3e6ee;          /* Soft navy wash */
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;                  /* Bottle green: controlled / favorable */
+      --tertiary: #8a6a35;                   /* Dark brass */
+      --error: #9b2c2c;                      /* Critical / high audit risk red */
+      --on-error: #f7f4ec;
+
+      /* Semantic Status Colors */
+      --positive: #2d5a4a;
+      --positive-bg: #e5ede8;
+      --positive-border: #9ec1b0;
+      --warning: #8a6a35;
+      --warning-bg: #f7f1e1;
+      --warning-border: #dac594;
+      --critical: #9b2c2c;
+      --critical-bg: #fae8e8;
+      --critical-border: #e2a5a5;
+
+      /* Focus Ring */
+      --focus: #b08d57;
+
+      /* Typography Families */
+      --font-headline: 'Libre Caslon Text', Georgia, serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+      /* Type Scale */
+      --display-size: clamp(1.85rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.925rem, 0.88rem + 0.15vw, 0.98rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 240ms;
+      --dur-long: 450ms;
+    }
+
+    /* ==========================================================================
+       RESET & BASE STRUCTURE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: clip;
+      background-color: var(--background);
+      background-image: 
+        radial-gradient(circle at 50% 15%, rgba(176, 141, 87, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 50% 85%, rgba(0, 0, 0, 0.6) 0%, transparent 80%);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       TOP CONTROL HEADER & WORKBENCH RIBBON
+       ========================================================================== */
+    .desk-header {
+      width: 100%;
+      background: linear-gradient(180deg, #120e0c 0%, #1e1916 100%);
+      border-bottom: 1px solid rgba(176, 141, 87, 0.3);
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--paper-cream);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .book-seal {
+      width: 38px;
+      height: 38px;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #2d241c 30%, #120e0c 100%);
+      color: var(--outline);
+      box-shadow: inset 0 0 8px rgba(176, 141, 87, 0.4);
+    }
+
+    .title-group h1 {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+      color: var(--paper-cream);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .title-group .sub {
+      font-size: var(--label-size);
+      font-family: var(--font-mono);
+      color: var(--outline);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .desk-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: rgba(255, 253, 248, 0.08);
+      border: 1px solid rgba(176, 141, 87, 0.35);
+      color: var(--paper-cream);
+      padding: 0.4rem 0.85rem;
+      border-radius: 3px;
+      font-size: var(--label-size);
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: background var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .desk-btn:hover {
+      background: rgba(176, 141, 87, 0.2);
+      border-color: var(--outline);
+    }
+
+    .desk-btn.active {
+      background: var(--outline);
+      color: #120e0c;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       THE LIVING BOOK LAYOUT CONTAINER (Physical Two-Page Spread)
+       ========================================================================== */
+    .workbench-wrapper {
+      max-width: 1680px;
+      margin: var(--space-md) auto var(--space-xl);
+      padding: 0 var(--space-md);
+      perspective: 1800px;
+    }
+
+    .living-book {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      background: var(--paper-cream);
+      border-radius: 4px;
+      box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.75),
+        0 8px 18px rgba(0, 0, 0, 0.5),
+        inset 0 0 100px rgba(210, 192, 155, 0.2);
+      border: 1px solid var(--outline-variant);
+      min-height: 860px;
+    }
+
+    /* Realistic Gilded Book Outer Edges & Spine Gutter */
+    .living-book::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: -12px;
+      width: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        #c3b18d,
+        #c3b18d 1px,
+        #e9dfc7 1px,
+        #e9dfc7 2px
+      );
+      border-radius: 4px 0 0 4px;
+      box-shadow: inset -2px 0 4px rgba(0,0,0,0.4);
+    }
+
+    .living-book::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      right: -12px;
+      width: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        #e9dfc7,
+        #e9dfc7 1px,
+        #c3b18d 1px,
+        #c3b18d 2px
+      );
+      border-radius: 0 4px 4px 0;
+      box-shadow: inset 2px 0 4px rgba(0,0,0,0.4);
+    }
+
+    /* Center Book Spine Shadow */
+    .book-gutter {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(100% * (1.05 / 2.30));
+      width: 32px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(0,0,0,0.18) 0%,
+        rgba(0,0,0,0.06) 35%,
+        rgba(255,255,255,0.4) 50%,
+        rgba(0,0,0,0.06) 65%,
+        rgba(0,0,0,0.18) 100%
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Silk Reading Ribbon Marker */
+    .ribbon-marker {
+      position: absolute;
+      top: -12px;
+      left: calc(100% * (1.05 / 2.30) + 12px);
+      width: 22px;
+      height: 90px;
+      background: #7a1523;
+      border-radius: 0 0 3px 3px;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.4);
+      z-index: 15;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 85%, 50% 100%, 0% 85%);
+      pointer-events: none;
+    }
+
+    /* Page Surfaces */
+    .book-page {
+      padding: var(--space-xl) var(--space-xl);
+      overflow-y: auto;
+      max-height: 890px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--outline) transparent;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .book-page.left-page {
+      border-right: 1px solid var(--outline-variant);
+      background: linear-gradient(90deg, #faf7ef 0%, #f6f2e8 96%, #ece6d6 100%);
+      padding-right: var(--space-2xl);
+    }
+
+    .book-page.right-page {
+      background: linear-gradient(90deg, #ebe5d4 0%, #f7f4ec 4%, #fbf9f4 100%);
+      padding-left: var(--space-2xl);
+    }
+
+    /* ==========================================================================
+       PAGE HEADER & TYPOGRAPHIC MASTHEAD
+       ========================================================================== */
+    .page-masthead {
+      border-bottom: 1.5px solid var(--outline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .page-masthead .doc-code {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .editorial-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+
+    .editorial-subtitle {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+
+    /* ==========================================================================
+       NARRATIVE PROSE & CONCEPTUAL MODULES (Halaman Kiri)
+       ========================================================================== */
+    .prose-block {
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .prose-block p {
+      margin-bottom: var(--space-md);
+      text-align: justify;
+    }
+
+    /* Callout: Medical Diagnosis Analogy */
+    .analogy-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 2px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      margin-bottom: var(--space-lg);
+    }
+
+    .analogy-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--primary);
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .analogy-quote {
+      font-family: var(--font-headline);
+      font-style: italic;
+      color: var(--tertiary);
+      font-size: 1.05rem;
+      margin: var(--space-sm) 0;
+      padding-left: var(--space-md);
+      border-left: 2px solid var(--outline);
+    }
+
+    /* Risk Component Comparison Grid */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+
+    .risk-box {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 2px;
+      padding: var(--space-md);
+      position: relative;
+    }
+
+    .risk-box.ir-box {
+      border-top: 3px solid var(--primary);
+    }
+
+    .risk-box.cr-box {
+      border-top: 3px solid var(--tertiary);
+    }
+
+    .risk-box-header {
+      font-family: var(--font-headline);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-xs);
+    }
+
+    .risk-badge-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 2px;
+      font-weight: 600;
+    }
+
+    .ir-tag { background: #e8ecf4; color: var(--primary); }
+    .cr-tag { background: #f6eedf; color: var(--tertiary); }
+
+    .risk-bullet-list {
+      list-style: none;
+      font-size: 0.88rem;
+      margin-top: var(--space-xs);
+      color: var(--on-surface-variant);
+    }
+
+    .risk-bullet-list li {
+      position: relative;
+      padding-left: 1.15rem;
+      margin-bottom: var(--space-xs);
+      line-height: 1.45;
+    }
+
+    .risk-bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--outline);
+      font-weight: bold;
+    }
+
+    /* Audit Pathway Flow Ribbon */
+    .pathway-chain {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--primary);
+      margin: var(--space-md) 0;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .path-step {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 500;
+    }
+
+    .path-arrow {
+      color: var(--outline);
+      font-weight: bold;
+    }
+
+    /* ==========================================================================
+       COGNITIVE ENGINE: "TEBAK LALU BUKTIKAN" (Predict then Reveal Flap)
+       ========================================================================== */
+    .predict-reveal-container {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: 3px;
+      padding: var(--space-md);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      position: relative;
+    }
+
+    .predict-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .predict-title {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .predict-case-selector {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .case-tab-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--outline-variant);
+      background: var(--paper-cream);
+      color: var(--on-surface-variant);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .case-tab-btn.active {
+      background: var(--primary);
+      color: var(--paper-cream);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .case-scenario-box {
+      background: var(--paper-cream);
+      border: 1px dashed var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.88rem;
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+      border-radius: 2px;
+    }
+
+    .case-scenario-box strong {
+      color: var(--primary);
+    }
+
+    .hypothesis-selector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .hypothesis-choice {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 2px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: all var(--dur-short) var(--ease-out);
+    }
+
+    .hypothesis-choice:hover {
+      border-color: var(--outline);
+      background: var(--surface-container);
+    }
+
+    .hypothesis-choice.selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Physical Flap Element */
+    .flap-card {
+      position: relative;
+      border: 1px solid var(--outline);
+      background: linear-gradient(180deg, #f3ebdb 0%, #e9dfca 100%);
+      border-radius: 2px;
+      overflow: hidden;
+      transition: all var(--dur-long) var(--ease-out);
+    }
+
+    .flap-sealed-cover {
+      padding: var(--space-lg) var(--space-md);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+    }
+
+    .wax-seal {
+      width: 44px;
+      height: 44px;
+      background: radial-gradient(circle, #8a1727 30%, #540b15 100%);
+      border-radius: 50%;
+      border: 2px solid #b08d57;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f7f4ec;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    .seal-text {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .flap-unsealed-content {
+      display: none;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-top: 2px solid var(--outline);
+      animation: unsealReveal var(--dur-long) var(--ease-out);
+    }
+
+    @keyframes unsealReveal {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .flap-card.revealed .flap-sealed-cover {
+      display: none;
+    }
+
+    .flap-card.revealed .flap-unsealed-content {
+      display: block;
+    }
+
+    .reveal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 2px;
+      margin-bottom: var(--space-xs);
+    }
+
+    .reveal-badge.correct {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border: 1px solid var(--positive-border);
+    }
+
+    .reveal-badge.incorrect {
+      background: var(--critical-bg);
+      color: var(--critical);
+      border: 1px solid var(--critical-border);
+    }
+
+    /* ==========================================================================
+       RIGHT PAGE: 3D LIVING VIEWPORT & SIMULATION ENGINE
+       ========================================================================== */
+    .viewport-card {
+      background: #110e0c;
+      border: 2px solid var(--outline);
+      border-radius: 3px;
+      box-shadow: 
+        inset 0 0 30px rgba(0,0,0,0.8),
+        0 6px 18px rgba(0,0,0,0.25);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewport-topbar {
+      background: linear-gradient(180deg, #221c17 0%, #15110f 100%);
+      border-bottom: 1px solid rgba(176, 141, 87, 0.4);
+      padding: 0.45rem var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--paper-cream);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+    }
+
+    .viewport-tag {
+      color: var(--outline);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    .viewport-actions {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .vp-icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(176, 141, 87, 0.3);
+      color: var(--paper-cream);
+      border-radius: 2px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .vp-icon-btn:hover {
+      background: var(--outline);
+      color: #120e0c;
+    }
+
+    #threejs-canvas-container {
+      width: 100%;
+      height: 380px;
+      min-height: 380px;
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #251e18 0%, #0e0b09 85%);
+      cursor: grab;
+    }
+
+    #threejs-canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* 3D Scene HUD Overlay Readout */
+    .hud-overlay {
+      position: absolute;
+      bottom: var(--space-xs);
+      left: var(--space-xs);
+      right: var(--space-xs);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      padding: 0 var(--space-xs);
+    }
+
+    .hud-pill {
+      background: rgba(14, 11, 9, 0.88);
+      border: 1px solid rgba(176, 141, 87, 0.45);
+      border-radius: 2px;
+      padding: 0.25rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--paper-cream);
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+
+    /* Formula Telemetry Readout */
+    .telemetry-strip {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 2px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .formula-display {
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .formula-math-render {
+      margin: var(--space-xs) 0;
+    }
+
+    .metric-kpi-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+    }
+
+    .metric-cell {
+      background: var(--paper-cream);
+      border: 1px solid var(--outline-variant);
+      padding: 0.35rem 0.55rem;
+      border-radius: 2px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .metric-val.alert-red { color: var(--critical); }
+    .metric-val.safe-green { color: var(--positive); }
+    .metric-val.warn-amber { color: var(--warning); }
+
+    /* Interactive Sliders Section */
+    .controller-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      border-radius: 2px;
+    }
+
+    .controller-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-sm);
+    }
+
+    .panel-heading {
+      font-family: var(--font-headline);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .presets-row {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .preset-pill-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.2rem 0.5rem;
+      background: var(--paper-cream);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-pill-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+      color: var(--primary);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .slider-readout {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--tertiary);
+    }
+
+    .audit-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--outline-variant);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .audit-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--outline);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .audit-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .slider-hint {
+      font-size: 0.68rem;
+      color: var(--on-surface-muted);
+      line-height: 1.3;
+    }
+
+    /* Evidence-Planning Worksheet (Hillsburg Hardware Format) */
+    .worksheet-section {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 2px;
+      padding: var(--space-md);
+    }
+
+    .worksheet-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: var(--space-xs);
+    }
+
+    .worksheet-title {
+      font-family: var(--font-headline);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .worksheet-note {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--tertiary);
+    }
+
+    .worksheet-table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-xs);
+    }
+
+    .worksheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+
+    .worksheet-table th,
+    .worksheet-table td {
+      border: 1px solid var(--outline-variant);
+      padding: 0.35rem 0.45rem;
+    }
+
+    .worksheet-table th {
+      background: var(--surface-container);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+    }
+
+    .worksheet-table .row-header {
+      text-align: left;
+      font-weight: 600;
+      background: var(--paper-cream);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    /* Dynamic Cell Status Badges */
+    .status-cell {
+      font-weight: 700;
+      border-radius: 2px;
+      transition: background var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .status-cell.low {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .status-cell.med {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .status-cell.high {
+      background: var(--critical-bg);
+      color: var(--critical);
+    }
+
+    /* Teacher Mode Presentation Drawer */
+    .teacher-drawer {
+      display: none;
+      background: #0f1624;
+      border: 2px solid var(--outline);
+      color: var(--paper-cream);
+      padding: var(--space-md);
+      border-radius: 3px;
+      font-size: 0.88rem;
+    }
+
+    .teacher-drawer.active {
+      display: block;
+      animation: fadeIn var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .teacher-drawer-title {
+      font-family: var(--font-headline);
+      color: var(--outline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Page Navigation Footer */
+    .book-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: auto;
+    }
+
+    .page-number {
+      font-family: var(--font-headline);
+      font-style: italic;
+      color: var(--tertiary);
+    }
+
+    /* Mobile Page Switcher (Visible on small screens) */
+    .mobile-page-nav {
+      display: none;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin: var(--space-sm) 0;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE DESIGN (Media Queries)
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .living-book {
+        grid-template-columns: 1fr;
+      }
+      .book-gutter {
+        display: none;
+      }
+      .ribbon-marker {
+        display: none;
+      }
+      .book-page.left-page {
+        border-right: none;
+        border-bottom: 2px solid var(--outline);
+        padding-right: var(--space-lg);
+      }
+      .book-page.right-page {
+        padding-left: var(--space-lg);
+      }
+      .mobile-page-nav {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .workbench-wrapper {
+        padding: 0 var(--space-xs);
+      }
+      .book-page {
+        padding: var(--space-md);
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+      .risk-grid {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-strip {
+        grid-template-columns: 1fr;
+      }
+      #threejs-canvas-container {
+        height: 300px;
+        min-height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DESK CONTROL HEADER -->
+  <header class="desk-header">
+    <div class="brand-group">
+      <div class="book-seal" title="Segel Akademik Standar Audit SA 315 & SA 330">
+        <i data-lucide="shield-alert" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div class="title-group">
+        <h1>THE LIVING BOOK: AUDIT RISK ENGINE &amp; EVIDENCE MIX</h1>
+        <div class="sub">Rujukan: Alvin A. Arens, 18th Edition — Fase 1 Penilaian Risiko</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="desk-btn" id="audio-toggle-btn" onclick="toggleAudioSFX()" title="Sakelar Suara Efek Kertas &amp; Piston">
+        <i data-lucide="volume-2" style="width: 14px; height: 14px;"></i>
+        <span id="audio-label">AUDIO: AKTIF</span>
+      </button>
+      <button class="desk-btn" id="teacher-mode-btn" onclick="toggleTeacherMode()" title="Mode Dosen untuk Presentasi Ruang Kuliah">
+        <i data-lucide="graduation-cap" style="width: 14px; height: 14px;"></i>
+        <span>MODE DOSEN</span>
+      </button>
+      <button class="desk-btn" onclick="resetAllDefaults()" title="Kembalikan Simulasi ke Standar Awal">
+        <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i>
+        <span>RESET</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE PAGE NAVIGATION TOGGLE -->
+  <div class="mobile-page-nav">
+    <button class="desk-btn active" id="btn-show-left" onclick="switchMobilePage('left')">Halaman Kiri (Teori &amp; Kasus)</button>
+    <button class="desk-btn" id="btn-show-right" onclick="switchMobilePage('right')">Halaman Kanan (Mesin 3D &amp; Bukti)</button>
+  </div>
+
+  <!-- WORKBENCH WRAPPER: THE LIVING BOOK (TWO-PAGE SPREAD) -->
+  <main class="workbench-wrapper">
+    <div class="living-book" id="living-book-container">
+      <div class="book-gutter" aria-hidden="true"></div>
+      <div class="ribbon-marker" aria-hidden="true"></div>
+
+      <!-- ====================================================================
+           HALAMAN KIRI: NARASI, LANDASAN KOGNISI & FITUR "TEBAK LALU BUKTIKAN"
+           ==================================================================== -->
+      <section class="book-page left-page" id="page-left">
+        <div class="page-masthead">
+          <span class="doc-code">SA 315 / SA 330 • BAB 9 &amp; 17</span>
+          <span>FASE 1: PERENCANAAN AWAL</span>
+        </div>
+
+        <div>
+          <h2 class="editorial-title">Mengapa Audit Harus Dimulai dari Penilaian Risiko?</h2>
+          <div class="editorial-subtitle">Landasan Diagnosis Profesional Auditor Eksternal</div>
+        </div>
+
+        <!-- Analogi Dokter -->
+        <article class="analogy-card">
+          <div class="analogy-header">
+            <i data-lucide="stethoscope" style="width: 20px; height: 20px; color: var(--primary);"></i>
+            <span>Analogi Medis: Diagnosis Sebelum Terapi</span>
+          </div>
+          <div class="prose-block">
+            <p>
+              Bayangkan seorang dokter spesialis. Sebelum memberikan resep atau tindakan bedah, dokter wajib mendiagnosis kondisi pasien secara akurat. Jika diagnosis awal keliru, seluruh terapi berikutnya akan membahayakan nyawa pasien.
+            </p>
+          </div>
+          <div class="analogy-quote">
+            "Auditor tidak mungkin memeriksa 100% transaksi dan saldo entitas klien. Auditor harus terlebih dahulu menjawab: Di mana letak potensi salah saji material terbesar?"
+          </div>
+          <div class="prose-block">
+            <p>
+              Karena alasan fundamental inilah, Fase 1 dalam metodologi audit selalu bermuara pada <strong>Perencanaan Awal (Initial Audit Planning)</strong> dan evaluasi risiko bawaan serta pengendalian.
+            </p>
+          </div>
+        </article>
+
+        <!-- Komparasi Risiko: Inherent Risk vs Control Risk -->
+        <div>
+          <h3 style="font-family: var(--font-headline); color: var(--primary); font-size: 1.15rem; margin-bottom: var(--space-xs);">
+            Komponen Risiko: Inherent Risk (IR) vs Control Risk (CR)
+          </h3>
+          <p style="font-size: 0.92rem; color: var(--on-surface-variant);">
+            Dua elemen risiko berikut terjadi di dalam entitas klien dan berada di luar kendali langsung auditor:
+          </p>
+        </div>
+
+        <div class="risk-grid">
+          <!-- Inherent Risk (IR) -->
+          <div class="risk-box ir-box">
+            <div class="risk-box-header">
+              <span>1. Inherent Risk (IR)</span>
+              <span class="risk-badge-tag ir-tag">RISIKO BAWAAN</span>
+            </div>
+            <p style="font-size: 0.85rem; margin-bottom: var(--space-xs);">
+              Kerentanan saldo akun terhadap salah saji material <em>sebelum</em> memperhitungkan efektivitas pengendalian internal.
+            </p>
+            <ul class="risk-bullet-list">
+              <li><strong>Kas (IR Tinggi):</strong> Sangat likuid, berwujud, dan paling rentan dicuri atau disalahgunakan.</li>
+              <li><strong>Persediaan (IR Tinggi):</strong> Perhitungan fisik rumit, rentan rusak, usang, dan butuh estimasi nilai wajar.</li>
+              <li><strong>Tanah (IR Rendah):</strong> Jarang bertransaksi, bukti kepemilikan yuridis jelas, verifikasi mudah.</li>
+              <li><strong>Faktor Pengungkit:</strong> Kompleksitas instrumen derivatif, subjektivitas estimasi piutang ragu-ragu, serta tekanan target bonus manajemen.</li>
+            </ul>
+          </div>
+
+          <!-- Control Risk (CR) -->
+          <div class="risk-box cr-box">
+            <div class="risk-box-header">
+              <span>2. Control Risk (CR)</span>
+              <span class="risk-badge-tag cr-tag">PENGENDALIAN</span>
+            </div>
+            <p style="font-size: 0.85rem; margin-bottom: var(--space-xs);">
+              Risiko bahwa pengendalian internal klien gagal mencegah atau mendeteksi salah saji material secara tepat waktu.
+            </p>
+            <ul class="risk-bullet-list">
+              <li><strong>CR Rendah:</strong> Pemisahan fungsi otorisasi-pencatatan-penyimpanan kas ketat, rekonsiliasi independen, sistem ERP terkunci.</li>
+              <li><strong>CR Tinggi:</strong> Satu personil rangkap jabatan (menerima kas, memegang brankas, mencatat buku besar).</li>
+              <li><strong>Fokus:</strong> Bukan pada wujud akun, melainkan pada keandalan sistem lingkungan operasional entitas.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Formula Hubungan -->
+        <div style="background: var(--surface-container-low); border: 1px solid var(--outline-variant); padding: var(--space-sm) var(--space-md); border-radius: 2px;">
+          <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--primary); font-weight: 600;">
+            HUBUNGAN RISIKO SALAH SAJI MATERIAL (RISK OF MATERIAL MISSTATEMENT / RMM):
+          </div>
+          <div style="font-family: var(--font-headline); font-size: 1.1rem; color: var(--primary); margin: var(--space-xs) 0;">
+            $$\text{Risiko Salah Saji Material (RMM)} = IR \times CR$$
+          </div>
+          <p style="font-size: 0.86rem; color: var(--on-surface-variant); margin-top: 0.25rem;">
+            Jika $IR$ Tinggi dan $CR$ Tinggi $\rightarrow$ RMM Maksimal $\rightarrow$ Auditor <em>wajib</em> memperluas sampel pengujian substantif dan menurunkan risiko deteksi yang direncanakan ($PDR$).
+          </p>
+        </div>
+
+        <!-- Alur Fase 1 ke TOC, SAP, dan TDB Sampling -->
+        <div>
+          <h3 style="font-family: var(--font-headline); color: var(--primary); font-size: 1.15rem; margin-top: var(--space-sm); margin-bottom: var(--space-xs);">
+            Alur Strategis ke TOC, SAP, dan Uji Saldo (TDB)
+          </h3>
+          <div class="pathway-chain">
+            <div class="path-step"><span>1. Penilaian Risiko (IR &amp; CR)</span></div>
+            <span class="path-arrow">➔</span>
+            <div class="path-step"><span>2. TOC &amp; STOT (Uji Kontrol)</span></div>
+            <span class="path-arrow">➔</span>
+            <div class="path-step"><span>3. Prosedur Analitis (SAP)</span></div>
+            <span class="path-arrow">➔</span>
+            <div class="path-step"><span>4. Uji Rincian Saldo (TDB)</span></div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              Penilaian risiko Fase 1 secara langsung menentukan parameter <strong>Monetary Unit Sampling (MUS)</strong> pada Bab 17:
+            </p>
+            <ul class="risk-bullet-list" style="margin-bottom: var(--space-md);">
+              <li><strong>ARIA (Acceptable Risk of Incorrect Acceptance):</strong> Risiko auditor keliru menyimpulkan saldo wajar padahal mengandung salah saji material. Jika RMM tinggi, auditor menetapkan ARIA rendah (misal 5%), yang menuntut ukuran sampel jauh lebih banyak dan bukti fisik kuat.</li>
+              <li><strong>Tolerable Misstatement (TM):</strong> Batas materialitas salah saji yang dapat diterima auditor tanpa merusak opini wajar laporan keuangan.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- FITUR PEDAGOGIS: TEBAK LALU BUKTIKAN (Predict then Reveal Flap) -->
+        <section class="predict-reveal-container" id="predict-module">
+          <div class="predict-header">
+            <div class="predict-title">
+              <i data-lucide="help-circle" style="width: 18px; height: 18px; color: var(--tertiary);"></i>
+              <span>Tebak lalu Buktikan: Dilema Kasus Audit</span>
+            </div>
+            <div class="predict-case-selector">
+              <button class="case-tab-btn active" id="case-btn-1" onclick="selectAuditCase(1)">Kasus 1: Pinnacle</button>
+              <button class="case-tab-btn" id="case-btn-2" onclick="selectAuditCase(2)">Kasus 2: Kas Ritel</button>
+              <button class="case-tab-btn" id="case-btn-3" onclick="selectAuditCase(3)">Kasus 3: Tanah Aset</button>
+            </div>
+          </div>
+
+          <!-- Scenario Statement -->
+          <div class="case-scenario-box" id="case-scenario-text">
+            <strong>Dilema Pinnacle Manufacturing:</strong> Terjadi migrasi sistem ERP piutang yang memicu kekacauan pencatatan ($CR = 90\%$). Lonjakan piutang macet terdeteksi ($IR = 80\%$), sementara partner audit mematok batas $AAR = 5\%$. Apa yang secara mekanis terjadi pada katup Planned Detection Risk ($PDR$) dan volume bukti konfirmasi saldo ($TDB$)?
+          </div>
+
+          <!-- Hypothesis Options -->
+          <div class="hypothesis-selector-grid">
+            <div class="hypothesis-choice" id="hypo-opt-1" onclick="submitHypothesis(1)">
+              <span><strong>Hipotesis A:</strong> $PDR$ menjadi sangat Rendah (~6.9%); Akumulasi Bukti Konfirmasi Saldo (TDB) harus Ekstensif &amp; Maksimal.</span>
+              <i data-lucide="circle" id="hypo-icon-1" style="width: 16px; height: 16px;"></i>
+            </div>
+            <div class="hypothesis-choice" id="hypo-opt-2" onclick="submitHypothesis(2)">
+              <span><strong>Hipotesis B:</strong> $PDR$ menjadi Tinggi (>40%); Auditor cukup mengandalkan wawancara manajemen dengan sampel minim.</span>
+              <i data-lucide="circle" id="hypo-icon-2" style="width: 16px; height: 16px;"></i>
+            </div>
+            <div class="hypothesis-choice" id="hypo-opt-3" onclick="submitHypothesis(3)">
+              <span><strong>Hipotesis C:</strong> $PDR$ tidak terpengaruh karena kelemahan kontrol internal otomatis diabaikan pada uji saldo akhir tahun.</span>
+              <i data-lucide="circle" id="hypo-icon-3" style="width: 16px; height: 16px;"></i>
+            </div>
+          </div>
+
+          <!-- Physical Flap Reveal Mechanism -->
+          <div class="flap-card" id="interactive-flap">
+            <div class="flap-sealed-cover" onclick="triggerFlapPrompt()">
+              <div class="wax-seal">
+                <i data-lucide="lock" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="seal-text">PILIH SALAH SATU HIPOTESIS DI ATAS UNTUK MENYINGKAP BUKTI ILMIAH</div>
+              <div style="font-size: 0.72rem; color: var(--on-surface-variant); font-style: italic;">
+                Jawaban matematika dan pertimbangan SA 330 terkunci rapat
+              </div>
+            </div>
+
+            <div class="flap-unsealed-content" id="flap-content-body">
+              <!-- Content filled via JavaScript -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Page Footer Navigation -->
+        <div class="book-footer">
+          <span>◀ Bab 8: Penentuan Materialitas</span>
+          <span class="page-number">Halaman 310 — Living Audit Lab</span>
+          <span>Bab 10: Respons Bukti Substantif ▶</span>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           HALAMAN KANAN: 3D LIVING VIEWPORT & SIMULATION ENGINE
+           ==================================================================== -->
+      <section class="book-page right-page" id="page-right">
+        <div class="page-masthead">
+          <span class="doc-code">LABORATORIUM SPASIAL TIGA DIMENSI</span>
+          <span>ARENS AUDIT RISK ENGINE (ARM)</span>
+        </div>
+
+        <!-- 3D VIEWPORT CONTAINER -->
+        <div class="viewport-card">
+          <div class="viewport-topbar">
+            <div class="viewport-tag">
+              <i data-lucide="boxes" style="width: 14px; height: 14px;"></i>
+              <span>MESIN HIDROLIK RISIKO AUDIT &amp; RESERVOIR BUKTI</span>
+            </div>
+            <div class="viewport-actions">
+              <button class="vp-icon-btn" onclick="toggle3DExplode()" id="btn-explode-view" title="Urai Lapisan / Exploded View">
+                <i data-lucide="layers" style="width: 14px; height: 14px;"></i>
+              </button>
+              <button class="vp-icon-btn" onclick="reset3DCamera()" title="Kembalikan Sudut Kamera">
+                <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+              </button>
+              <button class="vp-icon-btn" onclick="toggle3DRotation()" id="btn-auto-rotate" title="Putar Otomatis">
+                <i data-lucide="play" style="width: 14px; height: 14px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- WebGL Three.js Container -->
+          <div id="threejs-canvas-container" title="Klik dan geser untuk memutar sudut pandang 3D; Scroll untuk zoom">
+            <div class="hud-overlay">
+              <div class="hud-pill">
+                <span>ROTASI: DRAG MOUSE | ZOOM: SCROLL</span>
+              </div>
+              <div class="hud-pill" id="hud-status-badge" style="color: var(--outline); font-weight: 600;">
+                ENGINE: WAKTU NYATA
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TELEMETRY & FORMULA READOUT -->
+        <div class="telemetry-strip">
+          <div class="formula-display">
+            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--on-surface-variant); text-transform: uppercase;">
+              FORMULA MODEL RISIKO AUDIT (ARENS ET AL.):
+            </div>
+            <div class="formula-math-render" id="katex-arm-formula"></div>
+            <div style="font-size: 0.8rem; color: var(--on-surface-variant);">
+              Bauran Bukti ($E$) berbanding terbalik dengan $PDR$:
+              <span style="font-family: var(--font-mono); color: var(--primary); font-weight: 600;">$$E \propto \frac{1}{PDR} = \frac{IR \times CR}{AAR}$$</span>
+            </div>
+          </div>
+
+          <div class="metric-kpi-boxes">
+            <div class="metric-cell">
+              <div class="metric-label">PLANNED DETECTION RISK (PDR)</div>
+              <div class="metric-val" id="metric-pdr-val">6.94%</div>
+              <div style="font-size: 0.68rem; font-weight: 600;" id="metric-pdr-status">KATEGORI: RENDAH</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">AKUMULASI BUKTI (TDB)</div>
+              <div class="metric-val alert-red" id="metric-evidence-val">EKSTENSIF</div>
+              <div style="font-size: 0.68rem; font-weight: 600; color: var(--critical);" id="metric-aria-status">ARIA DITETAPKAN: 5%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTROLLER PANEL WITH SLIDERS -->
+        <div class="controller-panel">
+          <div class="controller-title-row">
+            <div class="panel-heading">
+              <i data-lucide="sliders" style="width: 16px; height: 16px; color: var(--outline);"></i>
+              <span>Parameter Risiko Audit (Pengendali Piston)</span>
+            </div>
+            <div class="presets-row">
+              <button class="preset-pill-btn" onclick="applyPreset('hillsburg')">Kasus Hillsburg</button>
+              <button class="preset-pill-btn" onclick="applyPreset('weak_control')">CR Defisiensi (100%)</button>
+              <button class="preset-pill-btn" onclick="applyPreset('strong_control')">CR Efektif (20%)</button>
+              <button class="preset-pill-btn" onclick="applyPreset('fraud_alert')">Fraud Alert (IR 100%)</button>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <!-- Slider AAR -->
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="slider-aar">AAR (Acceptable Audit Risk)</label>
+                <span class="slider-readout" id="readout-aar">5.0%</span>
+              </div>
+              <input type="range" class="audit-slider" id="slider-aar" min="1" max="15" step="0.5" value="5" oninput="handleSliderChange()">
+              <div class="slider-hint">Tingkat kepastian yang dikehendaki auditor bahwa lapkeu bebas salah saji (5% = 95% keyakinan).</div>
+            </div>
+
+            <!-- Slider IR -->
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="slider-ir">IR (Inherent Risk)</label>
+                <span class="slider-readout" id="readout-ir">80.0%</span>
+              </div>
+              <input type="range" class="audit-slider" id="slider-ir" min="10" max="100" step="5" value="80" oninput="handleSliderChange()">
+              <div class="slider-hint">Kerentanan akun sebelum kontrol (Kas &amp; Piutang macet tinggi; Tanah rendah).</div>
+            </div>
+
+            <!-- Slider CR -->
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="slider-cr">CR (Control Risk)</label>
+                <span class="slider-readout" id="readout-cr">90.0%</span>
+              </div>
+              <input type="range" class="audit-slider" id="slider-cr" min="10" max="100" step="5" value="90" oninput="handleSliderChange()">
+              <div class="slider-hint">Efektivitas pengendalian internal (90% = sistem pengendalian sangat lemah/gagal).</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EVIDENCE-PLANNING WORKSHEET (ARENS FIG 9-4 & 16-7) -->
+        <div class="worksheet-section">
+          <div class="worksheet-header-row">
+            <div class="worksheet-title">Lembar Kerja Perencanaan Bukti Piutang Usaha</div>
+            <div class="worksheet-note">Adaptasi Studi Kasus Hillsburg Hardware Co.</div>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--on-surface-variant); margin-bottom: var(--space-xs);">
+            Perubahan parameter pada kontrol 3D di atas secara instan mensinkronkan status sel tujuan audit saldo:
+          </div>
+
+          <div class="worksheet-table-wrap">
+            <table class="worksheet-table" id="evidence-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Tujuan Audit Saldo (Balance Objectives)</th>
+                  <th>Eksistensi (Existence)</th>
+                  <th>Kelengkapan (Completeness)</th>
+                  <th>Akurasi (Accuracy)</th>
+                  <th>Pisah Batas (Cutoff)</th>
+                  <th>Nilai Realisasi (Realizable Value)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-header">Acceptable Audit Risk (AAR)</td>
+                  <td id="cell-aar-1">Medium</td>
+                  <td id="cell-aar-2">Medium</td>
+                  <td id="cell-aar-3">Medium</td>
+                  <td id="cell-aar-4">Medium</td>
+                  <td id="cell-aar-5">Medium</td>
+                </tr>
+                <tr>
+                  <td class="row-header">Inherent Risk (IR)</td>
+                  <td id="cell-ir-1">Medium</td>
+                  <td id="cell-ir-2">Low</td>
+                  <td id="cell-ir-3">Low</td>
+                  <td id="cell-ir-4">Medium</td>
+                  <td id="cell-ir-5">High</td>
+                </tr>
+                <tr>
+                  <td class="row-header">Control Risk - Penjualan (CR)</td>
+                  <td id="cell-cr1-1">Low</td>
+                  <td id="cell-cr1-2">Low</td>
+                  <td id="cell-cr1-3">High</td>
+                  <td id="cell-cr1-4">Low</td>
+                  <td id="cell-cr1-5">High</td>
+                </tr>
+                <tr>
+                  <td class="row-header">Control Risk - Penerimaan Kas</td>
+                  <td id="cell-cr2-1">Low</td>
+                  <td id="cell-cr2-2">Low</td>
+                  <td id="cell-cr2-3">Low</td>
+                  <td id="cell-cr2-4">Low</td>
+                  <td id="cell-cr2-5">Low</td>
+                </tr>
+                <tr>
+                  <td class="row-header">Hasil Uji Pengendalian (TOC)</td>
+                  <td id="cell-toc-1">Efektif</td>
+                  <td id="cell-toc-2">Efektif</td>
+                  <td id="cell-toc-3">Defisiensi</td>
+                  <td id="cell-toc-4">Efektif</td>
+                  <td id="cell-toc-5">Defisiensi</td>
+                </tr>
+                <tr style="border-top: 2px solid var(--outline);">
+                  <td class="row-header" style="color: var(--primary);">PLANNED DETECTION RISK (PDR)</td>
+                  <td class="status-cell med" id="cell-pdr-1">MEDIUM</td>
+                  <td class="status-cell low" id="cell-pdr-2">HIGH</td>
+                  <td class="status-cell high" id="cell-pdr-3">LOW</td>
+                  <td class="status-cell med" id="cell-pdr-4">MEDIUM</td>
+                  <td class="status-cell high" id="cell-pdr-5">LOW</td>
+                </tr>
+                <tr style="background: var(--surface-container-high);">
+                  <td class="row-header" style="color: var(--primary); font-weight: 700;">BUKTI YANG DIRENCANAKAN (TDB)</td>
+                  <td class="status-cell med" id="cell-tdb-1">SEDANG</td>
+                  <td class="status-cell low" id="cell-tdb-2">RENDAH</td>
+                  <td class="status-cell high" id="cell-tdb-3">TINGGI</td>
+                  <td class="status-cell med" id="cell-tdb-4">SEDANG</td>
+                  <td class="status-cell high" id="cell-tdb-5">TINGGI</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TEACHER MODE PRESENTATION DRAWER -->
+        <div class="teacher-drawer" id="teacher-drawer-panel">
+          <div class="teacher-drawer-title">
+            <i data-lucide="presentation" style="width: 18px; height: 18px;"></i>
+            <span>Mode Dosen: Panduan Pedagogis Diskusi Kelas</span>
+          </div>
+          <div style="line-height: 1.6; font-size: 0.85rem;">
+            <p><strong>Fokus Pengajaran:</strong> Tekankan kepada mahasiswa bahwa auditor tidak mengubah $IR$ atau $CR$ klien; auditor hanya <em>menilai</em> keduanya. Yang dikendalikan auditor adalah $PDR$ melalui penambahan atau pengurangan volume bukti substantif ($TDB$).</p>
+            <p style="margin-top: 0.35rem;"><strong>Pertanyaan Sokratik:</strong> "Jika perusahaan memiliki sistem pengendalian yang sempurna ($CR = 10\%$) tetapi transaksi persediaan sangat kompleks dan spekulatif ($IR = 100\%$), apakah auditor boleh tidak melakukan pengujian fisik sama sekali?"</p>
+          </div>
+        </div>
+
+        <!-- Page Footer Navigation -->
+        <div class="book-footer">
+          <span>Audit Sampling &amp; MUS (Bab 17)</span>
+          <span class="page-number">Halaman 311 — Living Audit Lab</span>
+          <span>Selesai Fase 1 ✔</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Notebook persistence API shim requirement -->
+  <api-shim></api-shim>
+
+  <!-- ==========================================================================
+       JAVASCRIPT APPLICATION CORE (3D Engine, KaTeX, Audio, & Reactive ARM)
+       ========================================================================== -->
+  <script>
+    // ---------------------------------------------------------------------------
+    // 1. STATE MANAGEMENT & DATA MODELS
+    // ---------------------------------------------------------------------------
+    const AppState = {
+      aar: 0.05,       // Acceptable Audit Risk (5%)
+      ir: 0.80,        // Inherent Risk (80%)
+      cr: 0.90,        // Control Risk (90%)
+      pdr: 0.0694,     // Planned Detection Risk
+      audioEnabled: true,
+      teacherMode: false,
+      activeCase: 1,
+      selectedHypo: null,
+      flapRevealed: false,
+      explodedView: false,
+      autoRotate: false
+    };
+
+    const AuditCases = {
+      1: {
+        title: "Kasus 1: Pinnacle Manufacturing (Piutang & Migrasi ERP)",
+        scenario: "<strong>Dilema Kasus:</strong> Pabrik Sepeda Pinnacle Manufacturing mengalami lonjakan piutang tak tertagih dan kekacauan sistem ERP baru. Auditor menilai Inherent Risk piutang sebesar 80% ($IR = 0.80$) dan Control Risk melonjak ke 90% ($CR = 0.90$). Auditor menetapkan batas aman Acceptable Audit Risk sebesar 5% ($AAR = 0.05$).",
+        aar: 0.05,
+        ir: 0.80,
+        cr: 0.90,
+        correctHypo: 1,
+        explanationTitle: "Prediksi Tepat! Planned Detection Risk Jatuh Menjadi Sangat Rendah.",
+        explanationText: "Sesuai formula $PDR = \\frac{0.05}{0.80 \\times 0.90} = 6.94\\%$. Karena $PDR$ sangat kecil, katup toleransi auditor terhadap risiko deteksi sangat ketat. Konsekuensinya, auditor wajib menurunkan ARIA hingga 5%, mengirimkan konfirmasi saldo piutang positif ekstensif ke debitur, serta memperbanyak uji rincian saldo (TDB) untuk mencapai tingkat keyakinan 95%."
+      },
+      2: {
+        title: "Kasus 2: Toko Ritel Permata (Kas & Pengendalian Ganda)",
+        scenario: "<strong>Dilema Kasus:</strong> Kas di kasir sangat likuid dan rawan dicuri ($IR = 90\\%$). Namun, ritel memiliki brankas ganda berkode khusus, setoran bank harian oleh pihak ketiga, dan pemisahan fungsi kasir ketat sehingga pengendalian internal terbukti andal ($CR = 25\\%$). Batas aman ditetapkan $AAR = 5\\%$.",
+        aar: 0.05,
+        ir: 0.90,
+        cr: 0.25,
+        correctHypo: 1,
+        explanationTitle: "Analisis Audit: Bukti Substantif Kas Dapat Dikurangi!",
+        explanationText: "Perhitungan: $PDR = \\frac{0.05}{0.90 \\times 0.25} = 22.2\\%$. Nilai $PDR$ yang moderat hingga tinggi memungkinkan auditor mengandalkan Test of Controls (TOC) dan mengurangi luas pengujian substantif fisik pada akhir tahun, sehingga biaya audit jauh lebih hemat."
+      },
+      3: {
+        title: "Kasus 3: PT Sentosa Indah (Aset Tetap Tanah)",
+        scenario: "<strong>Dilema Kasus:</strong> Akun Tanah tidak mengalami mutasi transaksi sepanjang tahun. Bukti kepemilikan yuridis atas nama perseroan tersimpan rapi ($IR = 20\\%$). Pengendalian aset tetap memadai ($CR = 30\\%$), dengan $AAR = 5\\%$.",
+        aar: 0.05,
+        ir: 0.20,
+        cr: 0.30,
+        correctHypo: 1,
+        explanationTitle: "PDR Sangat Tinggi: Bukti Uji Saldo Sangat Minimal!",
+        explanationText: "Perhitungan: $PDR = \\frac{0.05}{0.20 \\times 0.30} = 83.3\\%$. Risiko salah saji material hampir nihil. Auditor cukup melakukan prosedur analitis dan inspeksi fisik selektif bersampel sangat kecil tanpa perlu sampling MUS mendalam."
+      }
+    };
+
+    // ---------------------------------------------------------------------------
+    // 2. WEB AUDIO API SYNTHESIZER (No external audio files)
+    // ---------------------------------------------------------------------------
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playPaperRustle() {
+      if (!AppState.audioEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const bufferSize = ctx.sampleRate * 0.12;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(800, ctx.currentTime);
+        filter.Q.setValueAtTime(2, ctx.currentTime);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (err) {
+        console.warn('Audio synthesis note:', err);
+      }
+    }
+
+    function playHydraulicSlide() {
+      if (!AppState.audioEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+      } catch (err) {}
+    }
+
+    function playGiltChime() {
+      if (!AppState.audioEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
+        freqs.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.05);
+          gain.gain.setValueAtTime(0.04, ctx.currentTime + idx * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.05 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.05);
+          osc.stop(ctx.currentTime + idx * 0.05 + 0.4);
+        });
+      } catch (err) {}
+    }
+
+    function toggleAudioSFX() {
+      AppState.audioEnabled = !AppState.audioEnabled;
+      const label = document.getElementById('audio-label');
+      const btn = document.getElementById('audio-toggle-btn');
+      if (label && btn) {
+        if (AppState.audioEnabled) {
+          label.textContent = "AUDIO: AKTIF";
+          btn.classList.add('active');
+          playPaperRustle();
+        } else {
+          label.textContent = "AUDIO: SENYAP";
+          btn.classList.remove('active');
+        }
+      }
+      persistCurrentState();
+    }
+
+    function toggleTeacherMode() {
+      AppState.teacherMode = !AppState.teacherMode;
+      const drawer = document.getElementById('teacher-drawer-panel');
+      const btn = document.getElementById('teacher-mode-btn');
+      if (drawer && btn) {
+        if (AppState.teacherMode) {
+          drawer.classList.add('active');
+          btn.classList.add('active');
+        } else {
+          drawer.classList.remove('active');
+          btn.classList.remove('active');
+        }
+      }
+      playPaperRustle();
+      persistCurrentState();
+    }
+
+    function resetAllDefaults() {
+      applyPreset('hillsburg');
+      AppState.activeCase = 1;
+      AppState.selectedHypo = null;
+      AppState.flapRevealed = false;
+      reset3DCamera();
+      updateHypothesisUI();
+      playPaperRustle();
+      persistCurrentState();
+    }
+
+    function switchMobilePage(page) {
+      const left = document.getElementById('page-left');
+      const right = document.getElementById('page-right');
+      const btnLeft = document.getElementById('btn-show-left');
+      const btnRight = document.getElementById('btn-show-right');
+      if (!left || !right || !btnLeft || !btnRight) return;
+      if (page === 'left') {
+        left.style.display = 'flex';
+        right.style.display = 'none';
+        btnLeft.classList.add('active');
+        btnRight.classList.remove('active');
+      } else {
+        left.style.display = 'none';
+        right.style.display = 'flex';
+        btnLeft.classList.remove('active');
+        btnRight.classList.add('active');
+        // trigger resize for Three.js
+        if (window.living3DEngine) {
+          window.living3DEngine.handleResize();
+        }
+      }
+      playPaperRustle();
+    }
+
+    // ---------------------------------------------------------------------------
+    // 3. THREE.JS 3D LIVING AUDIT RISK ENGINE
+    // ---------------------------------------------------------------------------
+    class AuditRisk3DEngine {
+      constructor(containerId) {
+        this.container = document.getElementById(containerId);
+        if (!this.container) return;
+
+        this.scene = null;
+        this.camera = null;
+        this.renderer = null;
+        this.controls = {
+          isDragging: false,
+          previousMousePosition: { x: 0, y: 0 },
+          rotationX: 0.35,
+          rotationY: -0.45,
+          distance: 14,
+          targetDistance: 14
+        };
+
+        // Meshes references
+        this.pistonAAR = null;
+        this.pistonIR = null;
+        this.pistonCR = null;
+        this.reservoirFluid = null;
+        this.reservoirGlass = null;
+        this.fluidLevel = 0.5;
+        this.targetFluidLevel = 0.5;
+        this.exploded = false;
+        this.autoRotate = false;
+
+        this.init();
+      }
+
+      init() {
+        const width = this.container.clientWidth || 600;
+        const height = this.container.clientHeight || 380;
+
+        // Scene
+        this.scene = new THREE.Scene();
+        this.scene.fog = new THREE.FogExp2(0x0e0b09, 0.035);
+
+        // Camera
+        this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+        this.updateCameraTransform();
+
+        // Renderer
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setSize(width, height);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.container.appendChild(this.renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xfff5ea, 0.85);
+        this.scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffe9cc, 1.6);
+        dirLight.position.set(8, 14, 10);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        this.scene.add(dirLight);
+
+        const fillLight = new THREE.PointLight(0xb08d57, 1.2, 20);
+        fillLight.position.set(-6, 4, -4);
+        this.scene.add(fillLight);
+
+        // Build Physical Mechanics
+        this.buildEngineRig();
+
+        // Mouse & Touch interaction
+        this.setupEventListeners();
+
+        // Render Loop
+        this.animate = this.animate.bind(this);
+        requestAnimationFrame(this.animate);
+      }
+
+      buildEngineRig() {
+        // Base plate (engraved warm brass/slate)
+        const baseGeo = new THREE.BoxGeometry(11, 0.4, 5.5);
+        const baseMat = new THREE.MeshStandardMaterial({
+          color: 0x1a1512,
+          roughness: 0.6,
+          metalness: 0.7
+        });
+        const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+        baseMesh.position.y = -2;
+        baseMesh.receiveShadow = true;
+        this.scene.add(baseMesh);
+
+        // Base brass edge trim
+        const trimGeo = new THREE.BoxGeometry(11.2, 0.1, 5.7);
+        const trimMat = new THREE.MeshStandardMaterial({
+          color: 0xb08d57,
+          roughness: 0.3,
+          metalness: 0.9
+        });
+        const trimMesh = new THREE.Mesh(trimGeo, trimMat);
+        trimMesh.position.y = -2.2;
+        this.scene.add(trimMesh);
+
+        // Cylinder 1: AAR (Brass/Gold Cylinder)
+        this.cylinderAARGroup = this.createHydraulicPiston(-3.6, "AAR", 0xb08d57);
+        this.pistonAAR = this.cylinderAARGroup.pistonHead;
+
+        // Cylinder 2: IR (Deep Navy Cylinder)
+        this.cylinderIRGroup = this.createHydraulicPiston(-1.5, "IR", 0x14213d);
+        this.pistonIR = this.cylinderIRGroup.pistonHead;
+
+        // Cylinder 3: CR (Charcoal/Bronze Cylinder)
+        this.cylinderCRGroup = this.createHydraulicPiston(0.6, "CR", 0x4a3f35);
+        this.pistonCR = this.cylinderCRGroup.pistonHead;
+
+        // Manifold Pipes connecting pistons to reservoir
+        this.manifoldGroup = new THREE.Group();
+        const pipeMat = new THREE.MeshStandardMaterial({
+          color: 0x8a6a35,
+          roughness: 0.35,
+          metalness: 0.85
+        });
+
+        // Main horizontal transfer pipe
+        const mainPipeGeo = new THREE.CylinderGeometry(0.12, 0.12, 6.8, 16);
+        const mainPipe = new THREE.Mesh(mainPipeGeo, pipeMat);
+        mainPipe.rotation.z = Math.PI / 2;
+        mainPipe.position.set(-0.2, -1.2, 0);
+        this.manifoldGroup.add(mainPipe);
+
+        // Connectors to pistons
+        [-3.6, -1.5, 0.6].forEach(x => {
+          const riserGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.6, 12);
+          const riser = new THREE.Mesh(riserGeo, pipeMat);
+          riser.position.set(x, -1.5, 0);
+          this.manifoldGroup.add(riser);
+        });
+
+        this.scene.add(this.manifoldGroup);
+
+        // Cylinder 4: Reservoir Bukti Substantif (Glass Fluid Chamber)
+        this.reservoirGroup = new THREE.Group();
+        this.reservoirGroup.position.set(3.4, 0, 0);
+
+        // Reservoir Outer Glass Cylinder
+        const glassGeo = new THREE.CylinderGeometry(1.0, 1.0, 3.8, 32);
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.35,
+          roughness: 0.1,
+          transmission: 0.7,
+          thickness: 0.5,
+          reflectivity: 0.9
+        });
+        this.reservoirGlass = new THREE.Mesh(glassGeo, glassMat);
+        this.reservoirGlass.position.y = 0;
+        this.reservoirGroup.add(this.reservoirGlass);
+
+        // Top & Bottom brass caps
+        const capGeo = new THREE.CylinderGeometry(1.15, 1.15, 0.25, 32);
+        const capMat = new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.85, roughness: 0.3 });
+        const topCap = new THREE.Mesh(capGeo, capMat);
+        topCap.position.y = 1.95;
+        const bottomCap = new THREE.Mesh(capGeo, capMat);
+        bottomCap.position.y = -1.95;
+        this.reservoirGroup.add(topCap);
+        this.reservoirGroup.add(bottomCap);
+
+        // Inside Active Fluid Mesh
+        const fluidGeo = new THREE.CylinderGeometry(0.92, 0.92, 1, 32);
+        this.fluidMat = new THREE.MeshStandardMaterial({
+          color: 0x9b2c2c,
+          roughness: 0.2,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.88,
+          emissive: 0x400000,
+          emissiveIntensity: 0.4
+        });
+        this.reservoirFluid = new THREE.Mesh(fluidGeo, this.fluidMat);
+        this.reservoirFluid.position.y = -1.5;
+        this.reservoirGroup.add(this.reservoirFluid);
+
+        // Floating level disk / float indicator
+        const floatGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.08, 24);
+        const floatMat = new THREE.MeshStandardMaterial({ color: 0xffdd88, metalness: 0.9, roughness: 0.2 });
+        this.fluidFloat = new THREE.Mesh(floatGeo, floatMat);
+        this.fluidFloat.position.y = -1.0;
+        this.reservoirGroup.add(this.fluidFloat);
+
+        // Graduated scale markings rings on the reservoir
+        for (let i = -1.4; i <= 1.4; i += 0.5) {
+          const ringGeo = new THREE.TorusGeometry(1.02, 0.015, 8, 32);
+          const ringMat = new THREE.MeshBasicMaterial({ color: 0xd9cfb8 });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = i;
+          this.reservoirGroup.add(ring);
+        }
+
+        this.scene.add(this.reservoirGroup);
+      }
+
+      createHydraulicPiston(xPos, label, colorHex) {
+        const group = new THREE.Group();
+        group.position.set(xPos, 0, 0);
+
+        // Outer Chamber Body
+        const chamberGeo = new THREE.CylinderGeometry(0.75, 0.75, 2.6, 24);
+        const chamberMat = new THREE.MeshStandardMaterial({
+          color: colorHex,
+          roughness: 0.4,
+          metalness: 0.75
+        });
+        const chamber = new THREE.Mesh(chamberGeo, chamberMat);
+        chamber.position.y = -0.5;
+        chamber.castShadow = true;
+        group.add(chamber);
+
+        // Base & Top Ring Collar
+        const collarGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.15, 24);
+        const collarMat = new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.9, roughness: 0.25 });
+        const collarTop = new THREE.Mesh(collarGeo, collarMat);
+        collarTop.position.y = 0.85;
+        group.add(collarTop);
+
+        // Piston Shaft & Head (moves dynamically)
+        const shaftGroup = new THREE.Group();
+        const shaftGeo = new THREE.CylinderGeometry(0.2, 0.2, 1.8, 16);
+        const shaftMat = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, metalness: 0.95, roughness: 0.15 });
+        const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+        shaft.position.y = 0.9;
+        shaftGroup.add(shaft);
+
+        const headGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.35, 24);
+        const headMat = new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.85, roughness: 0.3 });
+        const head = new THREE.Mesh(headGeo, headMat);
+        head.position.y = 1.8;
+        shaftGroup.add(head);
+
+        group.add(shaftGroup);
+        this.scene.add(group);
+
+        return { group, pistonHead: shaftGroup };
+      }
+
+      setupEventListeners() {
+        const dom = this.container;
+
+        const onPointerDown = (e) => {
+          this.controls.isDragging = true;
+          this.controls.previousMousePosition = {
+            x: e.clientX || (e.touches && e.touches[0].clientX) || 0,
+            y: e.clientY || (e.touches && e.touches[0].clientY) || 0
+          };
+        };
+
+        const onPointerMove = (e) => {
+          if (!this.controls.isDragging) return;
+          const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+          const clientY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+          const deltaX = clientX - this.controls.previousMousePosition.x;
+          const deltaY = clientY - this.controls.previousMousePosition.y;
+
+          this.controls.rotationY += deltaX * 0.008;
+          this.controls.rotationX = Math.max(0.05, Math.min(1.2, this.controls.rotationX + deltaY * 0.008));
+
+          this.controls.previousMousePosition = { x: clientX, y: clientY };
+          this.updateCameraTransform();
+        };
+
+        const onPointerUp = () => {
+          this.controls.isDragging = false;
+        };
+
+        const onWheel = (e) => {
+          e.preventDefault();
+          this.controls.targetDistance = Math.max(7, Math.min(22, this.controls.targetDistance + e.deltaY * 0.015));
+        };
+
+        dom.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        dom.addEventListener('touchstart', onPointerDown, { passive: true });
+        window.addEventListener('touchmove', onPointerMove, { passive: true });
+        window.addEventListener('touchend', onPointerUp);
+
+        dom.addEventListener('wheel', onWheel, { passive: false });
+        window.addEventListener('resize', () => this.handleResize());
+      }
+
+      handleResize() {
+        if (!this.container || !this.renderer || !this.camera) return;
+        const width = this.container.clientWidth;
+        const height = this.container.clientHeight;
+        this.camera.aspect = width / height;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(width, height);
+      }
+
+      updateCameraTransform() {
+        const dist = this.controls.distance;
+        this.camera.position.x = dist * Math.sin(this.controls.rotationY) * Math.cos(this.controls.rotationX);
+        this.camera.position.y = dist * Math.sin(this.controls.rotationX);
+        this.camera.position.z = dist * Math.cos(this.controls.rotationY) * Math.cos(this.controls.rotationX);
+        this.camera.lookAt(0, -0.2, 0);
+      }
+
+      updatePistonPhysics(aar, ir, cr, pdr) {
+        // Piston AAR: high AAR (e.g. 15%) means looser risk ceiling, piston lifts higher
+        const targetAAR_Y = (aar / 0.15) * 0.7 - 0.2;
+        // Piston IR: higher IR (0.9) means higher internal pressure, piston presses downward
+        const targetIR_Y = -(ir - 0.5) * 0.8;
+        // Piston CR: higher CR (0.9) means weaker control, piston presses down heavily
+        const targetCR_Y = -(cr - 0.5) * 0.8;
+
+        if (this.pistonAAR) this.pistonAAR.position.y = THREE.MathUtils.lerp(this.pistonAAR.position.y, targetAAR_Y, 0.2);
+        if (this.pistonIR) this.pistonIR.position.y = THREE.MathUtils.lerp(this.pistonIR.position.y, targetIR_Y, 0.2);
+        if (this.pistonCR) this.pistonCR.position.y = THREE.MathUtils.lerp(this.pistonCR.position.y, targetCR_Y, 0.2);
+
+        // Fluid Level: inversely proportional to PDR
+        // When PDR is low (0.05), evidence requirement is High (fluid rises to ~3.2 units)
+        // When PDR is high (0.50), evidence requirement is Low (fluid drops to ~0.4 units)
+        const clampedPDR = Math.max(0.01, Math.min(1.0, pdr));
+        const evidenceIndex = Math.min(1.0, 0.05 / clampedPDR);
+        this.targetFluidLevel = evidenceIndex;
+
+        // Color coding fluid:
+        // Safe / Low evidence -> Emerald Green (0x2d5a4a)
+        // Moderate evidence -> Amber Ochre (0x8a6a35)
+        // High / Critical evidence -> Ruby Red (0x9b2c2c)
+        if (evidenceIndex > 0.6) {
+          this.fluidMat.color.setHex(0x9b2c2c);
+          this.fluidMat.emissive.setHex(0x500000);
+        } else if (evidenceIndex > 0.3) {
+          this.fluidMat.color.setHex(0x8a6a35);
+          this.fluidMat.emissive.setHex(0x352500);
+        } else {
+          this.fluidMat.color.setHex(0x2d5a4a);
+          this.fluidMat.emissive.setHex(0x0a2815);
+        }
+      }
+
+      setExplodedView(enabled) {
+        this.exploded = enabled;
+        const targetDisplace = enabled ? 1.5 : 0;
+        if (this.cylinderAARGroup) this.cylinderAARGroup.group.position.x = -3.6 - targetDisplace * 0.8;
+        if (this.cylinderCRGroup) this.cylinderCRGroup.group.position.x = 0.6 + targetDisplace * 0.8;
+        if (this.reservoirGroup) this.reservoirGroup.position.x = 3.4 + targetDisplace * 1.5;
+        if (this.manifoldGroup) this.manifoldGroup.position.y = enabled ? 1.2 : 0;
+      }
+
+      resetCamera() {
+        this.controls.rotationX = 0.35;
+        this.controls.rotationY = -0.45;
+        this.controls.targetDistance = 14;
+        this.updateCameraTransform();
+      }
+
+      animate() {
+        requestAnimationFrame(this.animate);
+
+        // Smooth camera distance zoom
+        if (Math.abs(this.controls.distance - this.controls.targetDistance) > 0.01) {
+          this.controls.distance = THREE.MathUtils.lerp(this.controls.distance, this.controls.targetDistance, 0.1);
+          this.updateCameraTransform();
+        }
+
+        // Auto rotate
+        if (this.autoRotate && !this.controls.isDragging) {
+          this.controls.rotationY += 0.004;
+          this.updateCameraTransform();
+        }
+
+        // Smooth fluid animation
+        this.fluidLevel = THREE.MathUtils.lerp(this.fluidLevel, this.targetFluidLevel, 0.08);
+        if (this.reservoirFluid) {
+          const fluidHeight = Math.max(0.1, this.fluidLevel * 3.4);
+          this.reservoirFluid.scale.y = fluidHeight;
+          this.reservoirFluid.position.y = -1.85 + (fluidHeight / 2);
+          if (this.fluidFloat) {
+            this.fluidFloat.position.y = -1.85 + fluidHeight;
+          }
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 4. REACTIVE COMPUTATION & WORKSPACE SYNC
+    // ---------------------------------------------------------------------------
+    function calculateARM() {
+      // PDR = AAR / (IR * CR)
+      const denominator = AppState.ir * AppState.cr;
+      AppState.pdr = denominator > 0 ? (AppState.aar / denominator) : 1.0;
+
+      // Update UI elements
+      const readoutAAR = document.getElementById('readout-aar');
+      const readoutIR = document.getElementById('readout-ir');
+      const readoutCR = document.getElementById('readout-cr');
+
+      if (readoutAAR) readoutAAR.textContent = (AppState.aar * 100).toFixed(1) + "%";
+      if (readoutIR) readoutIR.textContent = (AppState.ir * 100).toFixed(0) + "%";
+      if (readoutCR) readoutCR.textContent = (AppState.cr * 100).toFixed(0) + "%";
+
+      const metricPDR = document.getElementById('metric-pdr-val');
+      const metricPDRStatus = document.getElementById('metric-pdr-status');
+      const metricEvidence = document.getElementById('metric-evidence-val');
+      const metricARIA = document.getElementById('metric-aria-status');
+
+      const pdrPercent = (AppState.pdr * 100).toFixed(2);
+      if (metricPDR) metricPDR.textContent = pdrPercent + "%";
+
+      if (AppState.pdr < 0.10) {
+        if (metricPDR) { metricPDR.className = "metric-val alert-red"; }
+        if (metricPDRStatus) { metricPDRStatus.textContent = "KATEGORI: RENDAH (KETAT)"; metricPDRStatus.style.color = "var(--critical)"; }
+        if (metricEvidence) { metricEvidence.textContent = "EKSTENSIF"; metricEvidence.className = "metric-val alert-red"; }
+        if (metricARIA) { metricARIA.textContent = "ARIA DITETAPKAN RENDAH (5%)"; metricARIA.style.color = "var(--critical)"; }
+      } else if (AppState.pdr < 0.25) {
+        if (metricPDR) { metricPDR.className = "metric-val warn-amber"; }
+        if (metricPDRStatus) { metricPDRStatus.textContent = "KATEGORI: MODERAT / SEDANG"; metricPDRStatus.style.color = "var(--warning)"; }
+        if (metricEvidence) { metricEvidence.textContent = "SEDANG"; metricEvidence.className = "metric-val warn-amber"; }
+        if (metricARIA) { metricARIA.textContent = "ARIA DITETAPKAN SEDANG (10%)"; metricARIA.style.color = "var(--warning)"; }
+      } else {
+        if (metricPDR) { metricPDR.className = "metric-val safe-green"; }
+        if (metricPDRStatus) { metricPDRStatus.textContent = "KATEGORI: TINGGI (LONGGAR)"; metricPDRStatus.style.color = "var(--positive)"; }
+        if (metricEvidence) { metricEvidence.textContent = "MINIMAL"; metricEvidence.className = "metric-val safe-green"; }
+        if (metricARIA) { metricARIA.textContent = "ARIA DAPAT DITETAPKAN (15-20%)"; metricARIA.style.color = "var(--positive)"; }
+      }
+
+      // Sync KaTeX
+      renderKaTeXFormula();
+
+      // Sync 3D Physical Engine
+      if (window.living3DEngine) {
+        window.living3DEngine.updatePistonPhysics(AppState.aar, AppState.ir, AppState.cr, AppState.pdr);
+      }
+
+      // Sync Worksheet Matrix
+      updateWorksheetColors();
+    }
+
+    function renderKaTeXFormula() {
+      const target = document.getElementById('katex-arm-formula');
+      if (!target || typeof katex === 'undefined') return;
+
+      const aarStr = (AppState.aar * 100).toFixed(1) + "\\%";
+      const irStr = (AppState.ir * 100).toFixed(0) + "\\%";
+      const crStr = (AppState.cr * 100).toFixed(0) + "\\%";
+      const pdrStr = (AppState.pdr * 100).toFixed(2) + "\\%";
+
+      const mathString = `PDR = \\frac{AAR}{IR \\times CR} = \\frac{${aarStr}}{${irStr} \\times ${crStr}} = \\mathbf{${pdrStr}}`;
+      try {
+        katex.render(mathString, target, { throwOnError: false, displayMode: true });
+      } catch (e) {
+        target.textContent = `PDR = ${pdrStr}`;
+      }
+    }
+
+    function handleSliderChange() {
+      const sliderAAR = document.getElementById('slider-aar');
+      const sliderIR = document.getElementById('slider-ir');
+      const sliderCR = document.getElementById('slider-cr');
+
+      if (sliderAAR) AppState.aar = parseFloat(sliderAAR.value) / 100;
+      if (sliderIR) AppState.ir = parseFloat(sliderIR.value) / 100;
+      if (sliderCR) AppState.cr = parseFloat(sliderCR.value) / 100;
+
+      calculateARM();
+      playHydraulicSlide();
+      persistCurrentState();
+    }
+
+    function applyPreset(name) {
+      const sliderAAR = document.getElementById('slider-aar');
+      const sliderIR = document.getElementById('slider-ir');
+      const sliderCR = document.getElementById('slider-cr');
+
+      if (name === 'hillsburg') {
+        AppState.aar = 0.05;
+        AppState.ir = 0.80;
+        AppState.cr = 0.90;
+      } else if (name === 'weak_control') {
+        AppState.aar = 0.05;
+        AppState.ir = 0.80;
+        AppState.cr = 1.00;
+      } else if (name === 'strong_control') {
+        AppState.aar = 0.05;
+        AppState.ir = 0.50;
+        AppState.cr = 0.20;
+      } else if (name === 'fraud_alert') {
+        AppState.aar = 0.03;
+        AppState.ir = 1.00;
+        AppState.cr = 0.95;
+      }
+
+      if (sliderAAR) sliderAAR.value = AppState.aar * 100;
+      if (sliderIR) sliderIR.value = AppState.ir * 100;
+      if (sliderCR) sliderCR.value = AppState.cr * 100;
+
+      calculateARM();
+      playPaperRustle();
+      persistCurrentState();
+    }
+
+    function updateWorksheetColors() {
+      // Dynamic color adjustments for Hillsburg worksheet table based on current PDR
+      const cellPDR3 = document.getElementById('cell-pdr-3');
+      const cellTDB3 = document.getElementById('cell-tdb-3');
+      const cellPDR5 = document.getElementById('cell-pdr-5');
+      const cellTDB5 = document.getElementById('cell-tdb-5');
+
+      if (!cellPDR3 || !cellTDB3) return;
+
+      if (AppState.pdr < 0.08) {
+        cellPDR3.className = "status-cell high";
+        cellPDR3.textContent = "KRITIS (" + (AppState.pdr * 100).toFixed(1) + "%)";
+        cellTDB3.className = "status-cell high";
+        cellTDB3.textContent = "MAKSIMAL";
+
+        if (cellPDR5) {
+          cellPDR5.className = "status-cell high";
+          cellPDR5.textContent = "RENDAH";
+        }
+        if (cellTDB5) {
+          cellTDB5.className = "status-cell high";
+          cellTDB5.textContent = "EKSTENSIF";
+        }
+      } else if (AppState.pdr < 0.20) {
+        cellPDR3.className = "status-cell med";
+        cellPDR3.textContent = "SEDANG (" + (AppState.pdr * 100).toFixed(1) + "%)";
+        cellTDB3.className = "status-cell med";
+        cellTDB3.textContent = "STANDAR";
+      } else {
+        cellPDR3.className = "status-cell low";
+        cellPDR3.textContent = "TINGGI (" + (AppState.pdr * 100).toFixed(1) + "%)";
+        cellTDB3.className = "status-cell low";
+        cellTDB3.textContent = "MINIMAL";
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 5. PEDAGOGICAL COGNITION: "TEBAK LALU BUKTIKAN" (Interactive Flap)
+    // ---------------------------------------------------------------------------
+    function selectAuditCase(caseId) {
+      AppState.activeCase = caseId;
+      AppState.selectedHypo = null;
+      AppState.flapRevealed = false;
+
+      // Update case tab buttons
+      [1, 2, 3].forEach(id => {
+        const btn = document.getElementById(`case-btn-${id}`);
+        if (btn) {
+          if (id === caseId) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      });
+
+      // Update scenario description
+      const curr = AuditCases[caseId];
+      const scenarioEl = document.getElementById('case-scenario-text');
+      if (scenarioEl && curr) {
+        scenarioEl.innerHTML = curr.scenario;
+      }
+
+      // Sync sliders with case
+      if (curr) {
+        AppState.aar = curr.aar;
+        AppState.ir = curr.ir;
+        AppState.cr = curr.cr;
+        const sliderAAR = document.getElementById('slider-aar');
+        const sliderIR = document.getElementById('slider-ir');
+        const sliderCR = document.getElementById('slider-cr');
+        if (sliderAAR) sliderAAR.value = curr.aar * 100;
+        if (sliderIR) sliderIR.value = curr.ir * 100;
+        if (sliderCR) sliderCR.value = curr.cr * 100;
+        calculateARM();
+      }
+
+      updateHypothesisUI();
+      playPaperRustle();
+      persistCurrentState();
+    }
+
+    function submitHypothesis(optIndex) {
+      AppState.selectedHypo = optIndex;
+      AppState.flapRevealed = true;
+
+      updateHypothesisUI();
+      playGiltChime();
+      persistCurrentState();
+    }
+
+    function triggerFlapPrompt() {
+      if (!AppState.selectedHypo) {
+        const promptEl = document.getElementById('predict-module');
+        if (promptEl) {
+          promptEl.style.outline = "2px solid var(--outline)";
+          setTimeout(() => { promptEl.style.outline = "none"; }, 400);
+        }
+      }
+    }
+
+    function updateHypothesisUI() {
+      const flap = document.getElementById('interactive-flap');
+      const flapBody = document.getElementById('flap-content-body');
+      const curr = AuditCases[AppState.activeCase];
+
+      // Reset choices styling
+      [1, 2, 3].forEach(idx => {
+        const choice = document.getElementById(`hypo-opt-${idx}`);
+        const icon = document.getElementById(`hypo-icon-${idx}`);
+        if (choice && icon) {
+          if (AppState.selectedHypo === idx) {
+            choice.classList.add('selected');
+            icon.setAttribute('data-lucide', 'check-circle-2');
+          } else {
+            choice.classList.remove('selected');
+            icon.setAttribute('data-lucide', 'circle');
+          }
+        }
+      });
+
+      if (flap && flapBody && curr) {
+        if (AppState.flapRevealed && AppState.selectedHypo !== null) {
+          flap.classList.add('revealed');
+          const isCorrect = (AppState.selectedHypo === curr.correctHypo);
+
+          flapBody.innerHTML = `
+            <div class="reveal-badge ${isCorrect ? 'correct' : 'incorrect'}">
+              <i data-lucide="${isCorrect ? 'check' : 'alert-circle'}" style="width: 14px; height: 14px;"></i>
+              <span>${isCorrect ? 'PREDIKSI ANDA TEPAT!' : 'PREDIKSI KURANG TEPAT — SIMAK PEMBUKTIANNYA'}</span>
+            </div>
+            <h4 style="font-family: var(--font-headline); color: var(--primary); font-size: 1.05rem; margin-top: 0.35rem;">
+              ${curr.explanationTitle}
+            </h4>
+            <div class="prose-block" style="font-size: 0.88rem; margin-top: 0.35rem; color: var(--on-surface);">
+              <p>${curr.explanationText}</p>
+            </div>
+          `;
+        } else {
+          flap.classList.remove('revealed');
+          flapBody.innerHTML = "";
+        }
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 6. 3D VIEWPORT CONTROLS
+    // ---------------------------------------------------------------------------
+    function toggle3DExplode() {
+      AppState.explodedView = !AppState.explodedView;
+      const btn = document.getElementById('btn-explode-view');
+      if (btn) {
+        if (AppState.explodedView) btn.classList.add('active');
+        else btn.classList.remove('active');
+      }
+      if (window.living3DEngine) {
+        window.living3DEngine.setExplodedView(AppState.explodedView);
+      }
+      playHydraulicSlide();
+    }
+
+    function reset3DCamera() {
+      if (window.living3DEngine) {
+        window.living3DEngine.resetCamera();
+      }
+      playPaperRustle();
+    }
+
+    function toggle3DRotation() {
+      AppState.autoRotate = !AppState.autoRotate;
+      const btn = document.getElementById('btn-auto-rotate');
+      if (btn) {
+        if (AppState.autoRotate) btn.classList.add('active');
+        else btn.classList.remove('active');
+      }
+      if (window.living3DEngine) {
+        window.living3DEngine.autoRotate = AppState.autoRotate;
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 7. PERSISTENCE VIA SHIM API (notebookAppApi)
+    // ---------------------------------------------------------------------------
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (typeof saved.aar === 'number') AppState.aar = saved.aar;
+            if (typeof saved.ir === 'number') AppState.ir = saved.ir;
+            if (typeof saved.cr === 'number') AppState.cr = saved.cr;
+            if (typeof saved.audioEnabled === 'boolean') AppState.audioEnabled = saved.audioEnabled;
+            if (typeof saved.teacherMode === 'boolean') AppState.teacherMode = saved.teacherMode;
+            if (typeof saved.activeCase === 'number') AppState.activeCase = saved.activeCase;
+            if (typeof saved.selectedHypo === 'number') AppState.selectedHypo = saved.selectedHypo;
+            if (typeof saved.flapRevealed === 'boolean') AppState.flapRevealed = saved.flapRevealed;
+
+            const sliderAAR = document.getElementById('slider-aar');
+            const sliderIR = document.getElementById('slider-ir');
+            const sliderCR = document.getElementById('slider-cr');
+            if (sliderAAR) sliderAAR.value = AppState.aar * 100;
+            if (sliderIR) sliderIR.value = AppState.ir * 100;
+            if (sliderCR) sliderCR.value = AppState.cr * 100;
+
+            const audioLabel = document.getElementById('audio-label');
+            const audioBtn = document.getElementById('audio-toggle-btn');
+            if (audioLabel && audioBtn) {
+              audioLabel.textContent = AppState.audioEnabled ? "AUDIO: AKTIF" : "AUDIO: SENYAP";
+              if (AppState.audioEnabled) audioBtn.classList.add('active');
+              else audioBtn.classList.remove('active');
+            }
+
+            const drawer = document.getElementById('teacher-drawer-panel');
+            const teacherBtn = document.getElementById('teacher-mode-btn');
+            if (drawer && teacherBtn && AppState.teacherMode) {
+              drawer.classList.add('active');
+              teacherBtn.classList.add('active');
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Persistence retrieval notice:', err);
+      }
+    }
+
+    async function persistCurrentState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            aar: AppState.aar,
+            ir: AppState.ir,
+            cr: AppState.cr,
+            audioEnabled: AppState.audioEnabled,
+            teacherMode: AppState.teacherMode,
+            activeCase: AppState.activeCase,
+            selectedHypo: AppState.selectedHypo,
+            flapRevealed: AppState.flapRevealed
+          });
+        }
+      } catch (err) {
+        console.warn('Persistence save notice:', err);
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 8. APP INITIALIZATION
+    // ---------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Initialize Lucide icons
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      // Initialize 3D Engine
+      window.living3DEngine = new AuditRisk3DEngine('threejs-canvas-container');
+
+      // Load state from API shim
+      await loadPersistedState();
+
+      // Render math and sync
+      calculateARM();
+      selectAuditCase(AppState.activeCase);
+
+      if (AppState.flapRevealed && AppState.selectedHypo) {
+        updateHypothesisUI();
+      }
+
+      // Notify app ready
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>

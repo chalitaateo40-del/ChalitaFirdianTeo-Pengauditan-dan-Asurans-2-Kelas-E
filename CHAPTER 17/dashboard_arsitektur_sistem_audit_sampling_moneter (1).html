@@ -1,0 +1,1439 @@
+<!-- ... existing code ... ... (replacing entire file with visual interactive SVG diagrams architecture) -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Arsitektur Sistem Audit & Sampling Saldo (Arens et al.)</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS & Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#f7f4ec',
+            leaf: '#fffdf8',
+            sand: '#ece5d4',
+            brass: '#b08d57',
+            darkbrass: '#8a6a35',
+            ink: '#1c1f26',
+            graphite: '#4f5360',
+            navy: '#14213d',
+            navyLight: '#e3e6ee',
+            bottleGreen: '#2d5a4a',
+            dangerRed: '#9b2c2c'
+          },
+          fontFamily: {
+            headline: ['"Libre Caslon Text"', 'Georgia', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #f7f4ec;
+      color: #1c1f26;
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #b08d57;
+      border-radius: 4px;
+    }
+    .brass-border-t {
+      border-top: 3px solid #b08d57;
+    }
+    .hairline {
+      border: 1px solid #d9cfb8;
+    }
+
+    /* Animated Wire Flows */
+    @keyframes pulseDash {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .flow-wire {
+      stroke-dasharray: 6, 6;
+      animation: pulseDash 1.2s linear infinite;
+    }
+    .flow-wire-slow {
+      stroke-dasharray: 8, 8;
+      animation: pulseDash 2.5s linear infinite;
+    }
+
+    /* Diagram Nodes SVG */
+    .svg-node {
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+    }
+    .svg-node:hover rect {
+      filter: drop-shadow(0px 4px 8px rgba(20, 33, 61, 0.2));
+      stroke: #b08d57;
+      stroke-width: 2.5px;
+    }
+    .svg-node.active rect {
+      stroke: #b08d57;
+      stroke-width: 3px;
+      fill: #14213d;
+    }
+    .svg-node.active text {
+      fill: #ffffff;
+    }
+    .svg-node.active .subtext {
+      fill: #b08d57;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Hero Header -->
+  <header class="bg-navy text-paper px-6 py-6 border-b-4 border-brass">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-brass mb-1">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          Rujukan Standar: Arens, Elder, Beasley, & Hogan (18th Ed.) &bull; Bab 11, 12, 13 &amp; 17
+        </div>
+        <h1 class="text-2xl md:text-3xl font-headline font-normal tracking-tight text-white">
+          Dashboard Arsitektur Sistem Audit &amp; Diagram Interaktif
+        </h1>
+        <p class="text-xs md:text-sm text-gray-300 max-w-3xl mt-1 leading-relaxed">
+          Peta diagram visual arsitektur pengujian audit, hierarki pemisahan fungsi departemen TI, pipa pengujian otomatis (Test Data, Parallel Simulation), dan simulator sampling moneter terintegrasi.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchDiagramView('diag-audit')" id="top-btn-diag-audit" class="px-3 py-1.5 bg-brass text-navy font-semibold text-xs tracking-wider uppercase rounded hover:bg-yellow-600 transition flex items-center gap-1.5 shadow">
+          <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Diagram Alur Audit
+        </button>
+        <button onclick="switchDiagramView('diag-it')" id="top-btn-diag-it" class="px-3 py-1.5 bg-navyLight text-navy font-semibold text-xs tracking-wider uppercase rounded hover:bg-white transition flex items-center gap-1.5 shadow">
+          <i data-lucide="sitemap" class="w-3.5 h-3.5"></i> Diagram Struktur TI
+        </button>
+        <button onclick="switchDiagramView('diag-auto')" id="top-btn-diag-auto" class="px-3 py-1.5 bg-navyLight text-navy font-semibold text-xs tracking-wider uppercase rounded hover:bg-white transition flex items-center gap-1.5 shadow">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Diagram Uji Otomatis
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Top Navigation Tabs -->
+  <nav class="bg-leaf border-b hairline sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 flex items-center gap-1 overflow-x-auto custom-scroll py-2">
+      <button onclick="switchTab('tab-diagrams')" id="nav-tab-diagrams" class="nav-btn px-3 py-2 text-xs font-semibold uppercase tracking-wider text-navy border-b-2 border-brass flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="layout" class="w-3.5 h-3.5"></i> 1. Diagram Arsitektur Visual
+      </button>
+      <button onclick="switchTab('tab-risk')" id="nav-tab-risk" class="nav-btn px-3 py-2 text-xs font-semibold uppercase tracking-wider text-graphite border-b-2 border-transparent hover:text-navy flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="sliders" class="w-3.5 h-3.5"></i> 2. Model Risiko &amp; ARIA-ARIR
+      </button>
+      <button onclick="switchTab('tab-mus')" id="nav-tab-mus" class="nav-btn px-3 py-2 text-xs font-semibold uppercase tracking-wider text-graphite border-b-2 border-transparent hover:text-navy flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="coins" class="w-3.5 h-3.5"></i> 3. Simulator MUS &amp; Tainting
+      </button>
+      <button onclick="switchTab('tab-variables')" id="nav-tab-variables" class="nav-btn px-3 py-2 text-xs font-semibold uppercase tracking-wider text-graphite border-b-2 border-transparent hover:text-navy flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="activity" class="w-3.5 h-3.5"></i> 4. Variables Sampling
+      </button>
+      <button onclick="switchTab('tab-steps')" id="nav-tab-steps" class="nav-btn px-3 py-2 text-xs font-semibold uppercase tracking-wider text-graphite border-b-2 border-transparent hover:text-navy flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i> 5. 14 Langkah Sampling Saldo
+      </button>
+      <button onclick="switchTab('tab-decision')" id="nav-tab-decision" class="nav-btn px-3 py-2 text-xs font-semibold uppercase tracking-wider text-graphite border-b-2 border-transparent hover:text-navy flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="git-branch" class="w-3.5 h-3.5"></i> 6. 5 Protokol Batas TM
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-8">
+
+    <!-- ========================================================
+         TAB 1: DIAGRAM ARSITEKTUR VISUAL (CORE FOCUS)
+         ======================================================== -->
+    <section id="tab-diagrams" class="tab-pane block space-y-6">
+      
+      <!-- Sub-Navigation for Diagrams -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-sand/60 p-3 rounded hairline">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-navy font-mono">Pilih Tampilan Diagram:</span>
+          <div class="flex gap-1.5">
+            <button onclick="switchDiagramView('diag-audit')" id="sub-btn-diag-audit" class="px-3 py-1 bg-navy text-paper text-xs font-semibold rounded shadow-sm">
+              Alur Pengujian Audit (Figure 13-1 &amp; 13-8)
+            </button>
+            <button onclick="switchDiagramView('diag-it')" id="sub-btn-diag-it" class="px-3 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand">
+              Hierarki Fungsi TI (Figure 11-5 &amp; 11-4)
+            </button>
+            <button onclick="switchDiagramView('diag-auto')" id="sub-btn-diag-auto" class="px-3 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand">
+              Pengujian Otomatis (Figure 12-9 &amp; 12-10)
+            </button>
+          </div>
+        </div>
+        <div class="text-[11px] text-graphite flex items-center gap-1 font-medium">
+          <i data-lucide="mouse-pointer" class="w-3.5 h-3.5 text-brass"></i> Klik komponen diagram mana pun untuk inspeksi interaktif
+        </div>
+      </div>
+
+      <!-- ==========================================
+           DIAGRAM 1: ALUR PENGUJIAN AUDIT (FIGURE 13-1 & 13-8)
+           ========================================== -->
+      <div id="view-diag-audit" class="diagram-canvas-block space-y-4">
+        <div class="bg-leaf p-4 rounded hairline shadow-sm brass-border-t">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-darkbrass font-mono">Gambar 13-1 &amp; 13-8 Arens et al.</span>
+              <h3 class="text-lg font-headline font-bold text-navy">Diagram Arsitektur Alur Pengujian Audit Terintegrasi</h3>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-navy"></span> Perencanaan / SPI</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-brass"></span> Transaksi (TOC/STOT)</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-bottleGreen"></span> Bukti Substantif</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-dangerRed"></span> Pengujian Saldo (TDB)</span>
+            </div>
+          </div>
+
+          <!-- SVG Visual Diagram 1 -->
+          <div class="overflow-x-auto custom-scroll bg-paper/60 p-2 rounded hairline border-dashed">
+            <svg id="svg-audit-flow" viewBox="0 0 980 430" class="w-full min-w-[850px] select-none">
+              <defs>
+                <!-- Arrow Marker -->
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b08d57" />
+                </marker>
+                <marker id="arrow-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#14213d" />
+                </marker>
+                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d5a4a" />
+                </marker>
+              </defs>
+
+              <!-- Connecting Wires with Animated Dash -->
+              <!-- Line: 1 to 2 -->
+              <path d="M 230 90 L 310 90" fill="none" stroke="#b08d57" stroke-width="2.5" marker-end="url(#arrow)" class="flow-wire" />
+              <!-- Line: 2 to 3 (Down to TOC) -->
+              <path d="M 430 90 L 510 90" fill="none" stroke="#b08d57" stroke-width="2.5" marker-end="url(#arrow)" class="flow-wire" />
+              <!-- Branch: 2 to 4 (Down to Substantive Strategy) -->
+              <path d="M 370 130 L 370 210 L 510 210" fill="none" stroke="#14213d" stroke-width="2" marker-end="url(#arrow-navy)" stroke-dasharray="4,4" />
+              <!-- Line: 3 (TOC) to 5 (Assess Actual CR) -->
+              <path d="M 690 90 L 760 90" fill="none" stroke="#b08d57" stroke-width="2.5" marker-end="url(#arrow)" class="flow-wire" />
+              <!-- Line: 5 to PDR calculation junction -->
+              <path d="M 850 130 L 850 250 L 760 250" fill="none" stroke="#14213d" stroke-width="2.5" marker-end="url(#arrow-navy)" />
+              <!-- Line: 4 (STOT) to junction -->
+              <path d="M 690 210 L 760 210" fill="none" stroke="#14213d" stroke-width="2" marker-end="url(#arrow-navy)" />
+              <!-- Line: SAP (Analitis) to junction -->
+              <path d="M 690 290 L 760 290" fill="none" stroke="#2d5a4a" stroke-width="2" marker-end="url(#arrow-green)" class="flow-wire" />
+              <!-- Line: PDR Box to Phase IV (TDB) -->
+              <path d="M 850 310 L 850 370 L 690 370" fill="none" stroke="#9b2c2c" stroke-width="3" marker-end="url(#arrow)" class="flow-wire" />
+
+              <!-- STAGE GROUPS BACKGROUNDS -->
+              <rect x="20" y="30" width="430" height="120" rx="6" fill="#ece5d4" fill-opacity="0.5" stroke="#d9cfb8" stroke-dasharray="4,4" />
+              <text x="35" y="50" font-size="11" font-family="'JetBrains Mono'" font-weight="700" fill="#8a6a35">FASE I: PERENCANAAN &amp; PENILAIAN RISIKO</text>
+
+              <rect x="490" y="30" width="470" height="300" rx="6" fill="#ece5d4" fill-opacity="0.3" stroke="#d9cfb8" stroke-dasharray="4,4" />
+              <text x="505" y="50" font-size="11" font-family="'JetBrains Mono'" font-weight="700" fill="#14213d">FASE II &amp; III: PELAKSANAAN PENGUJIAN</text>
+
+              <rect x="490" y="340" width="470" height="70" rx="6" fill="#fbe8e8" fill-opacity="0.4" stroke="#9b2c2c" stroke-width="1.5" />
+              <text x="505" y="358" font-size="11" font-family="'JetBrains Mono'" font-weight="700" fill="#9b2c2c">FASE IV: TESTS OF DETAILS OF BALANCES (TDB)</text>
+
+              <!-- NODES -->
+              <!-- Node 1: AAR & IR -->
+              <g class="svg-node active" id="node-audit-1" onclick="inspectAuditNode(1)">
+                <rect x="40" y="60" width="190" height="60" rx="5" fill="#14213d" stroke="#b08d57" stroke-width="2" />
+                <text x="135" y="86" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="600" fill="#ffffff">Tetapkan AAR &amp; IR</text>
+                <text x="135" y="104" text-anchor="middle" font-size="10" font-family="'JetBrains Mono'" class="subtext" fill="#b08d57">AAR: 5% | IR: 80%</text>
+              </g>
+
+              <!-- Node 2: Understand IC & Assess CR -->
+              <g class="svg-node" id="node-audit-2" onclick="inspectAuditNode(2)">
+                <rect x="310" y="60" width="120" height="60" rx="5" fill="#fffdf8" stroke="#14213d" stroke-width="1.5" />
+                <text x="370" y="85" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#1c1f26">Pahami SPI</text>
+                <text x="370" y="103" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#4f5360">Assess CR Plan</text>
+              </g>
+
+              <!-- Node 3: Tests of Controls (TOC) -->
+              <g class="svg-node" id="node-audit-3" onclick="inspectAuditNode(3)">
+                <rect x="510" y="60" width="180" height="60" rx="5" fill="#fffdf8" stroke="#b08d57" stroke-width="2" />
+                <text x="600" y="85" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="700" fill="#14213d">TOC (Pengujian Kontrol)</text>
+                <text x="600" y="103" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#8a6a35">Uji Atribut: TER vs EPER</text>
+              </g>
+
+              <!-- Node 4: STOT -->
+              <g class="svg-node" id="node-audit-4" onclick="inspectAuditNode(4)">
+                <rect x="510" y="180" width="180" height="60" rx="5" fill="#fffdf8" stroke="#14213d" stroke-width="1.5" />
+                <text x="600" y="205" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="600" fill="#1c1f26">STOT (Uji Transaksi)</text>
+                <text x="600" y="223" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#4f5360">Moneter Transaksi ($)</text>
+              </g>
+
+              <!-- Node 5: Substantive Analytical (SAP) -->
+              <g class="svg-node" id="node-audit-5" onclick="inspectAuditNode(5)">
+                <rect x="510" y="260" width="180" height="60" rx="5" fill="#fffdf8" stroke="#2d5a4a" stroke-width="1.5" />
+                <text x="600" y="285" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="600" fill="#2d5a4a">SAP (Prosedur Analitis)</text>
+                <text x="600" y="303" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#2d5a4a">Rasio &amp; Tren Fluktuasi</text>
+              </g>
+
+              <!-- Node 6: Actual CR Evaluation -->
+              <g class="svg-node" id="node-audit-6" onclick="inspectAuditNode(6)">
+                <rect x="760" y="60" width="180" height="60" rx="5" fill="#fffdf8" stroke="#14213d" stroke-width="1.5" />
+                <text x="850" y="85" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#14213d">Evaluasi Hasil TOC</text>
+                <text x="850" y="103" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#4f5360">Konfirmasi Nilai CR Akhir</text>
+              </g>
+
+              <!-- Node 7: PDR & ARIA Computation Engine -->
+              <g class="svg-node" id="node-audit-7" onclick="inspectAuditNode(7)">
+                <rect x="760" y="200" width="180" height="100" rx="5" fill="#e3e6ee" stroke="#14213d" stroke-width="2" />
+                <text x="850" y="225" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">Hitung PDR &amp; ARIA</text>
+                <text x="850" y="245" text-anchor="middle" font-size="10" font-family="'JetBrains Mono'" fill="#14213d">PDR = AAR / (IR &times; CR)</text>
+                <text x="850" y="265" text-anchor="middle" font-size="11" font-family="'JetBrains Mono'" font-weight="700" fill="#8a6a35">PDR = 12.5%</text>
+                <text x="850" y="285" text-anchor="middle" font-size="10" font-family="'JetBrains Mono'" fill="#2d5a4a">Target ARIA = 15.0%</text>
+              </g>
+
+              <!-- Node 8: Tests of Details of Balances (TDB) -->
+              <g class="svg-node" id="node-audit-8" onclick="inspectAuditNode(8)">
+                <rect x="510" y="355" width="430" height="50" rx="5" fill="#fffdf8" stroke="#9b2c2c" stroke-width="2" />
+                <text x="725" y="377" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="700" fill="#9b2c2c">TDB: Sampling Rincian Saldo (Nonstatistik / MUS / Variables)</text>
+                <text x="725" y="394" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#4f5360">Estimasi Point Estimate &amp; UMB vs Tolerable Misstatement (TM)</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Dynamic Node Inspector Display for Diagram 1 -->
+          <div id="audit-node-details" class="mt-4 p-4 bg-sand/50 rounded border hairline text-xs space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           DIAGRAM 2: HIERARKI TI & KONTROL (FIGURE 11-5 & 11-4)
+           ========================================== -->
+      <div id="view-diag-it" class="diagram-canvas-block hidden space-y-4">
+        <div class="bg-leaf p-4 rounded hairline shadow-sm brass-border-t">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-darkbrass font-mono">Gambar 11-5 &amp; 11-4 Arens et al.</span>
+              <h3 class="text-lg font-headline font-bold text-navy">Diagram Struktur Pemisahan Tugas TI &amp; Cakupan Kontrol</h3>
+            </div>
+            <span class="text-xs font-mono bg-sand px-2 py-1 rounded text-navy font-semibold">Segregation of IT Duties</span>
+          </div>
+
+          <!-- SVG Visual Diagram 2 (Org Tree & Controls Oval) -->
+          <div class="overflow-x-auto custom-scroll bg-paper/60 p-2 rounded hairline border-dashed">
+            <svg id="svg-it-structure" viewBox="0 0 980 470" class="w-full min-w-[850px] select-none">
+              <!-- Tree Lines -->
+              <!-- CIO down to Level 2 -->
+              <path d="M 490 60 L 490 90" fill="none" stroke="#14213d" stroke-width="2" />
+              <!-- Horizontal Bar for Top Subordinates -->
+              <path d="M 230 90 L 750 90" fill="none" stroke="#14213d" stroke-width="2" />
+              <!-- Drops to branches -->
+              <path d="M 230 90 L 230 190" fill="none" stroke="#14213d" stroke-width="2" />
+              <path d="M 490 90 L 490 190" fill="none" stroke="#14213d" stroke-width="2" />
+              <path d="M 750 90 L 750 190" fill="none" stroke="#14213d" stroke-width="2" />
+              <!-- Sub drop for Security Admin -->
+              <path d="M 640 60 L 640 110 L 590 110" fill="none" stroke="#b08d57" stroke-width="2" stroke-dasharray="3,3" />
+
+              <!-- Lower drops (Children) -->
+              <!-- Dev Children -->
+              <path d="M 230 240 L 230 270" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 160 270 L 300 270" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 160 270 L 160 300" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 300 270 L 300 300" fill="none" stroke="#14213d" stroke-width="1.5" />
+
+              <!-- Ops Children -->
+              <path d="M 490 240 L 490 270" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 420 270 L 560 270" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 420 270 L 420 300" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 560 270 L 560 300" fill="none" stroke="#14213d" stroke-width="1.5" />
+
+              <!-- Data Control Children -->
+              <path d="M 750 240 L 750 270" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 680 270 L 820 270" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 680 270 L 680 300" fill="none" stroke="#14213d" stroke-width="1.5" />
+              <path d="M 820 270 L 820 300" fill="none" stroke="#14213d" stroke-width="1.5" />
+
+              <!-- NODES -->
+              <!-- CIO -->
+              <g class="svg-node active" id="node-it-cio" onclick="inspectItNode('cio')">
+                <rect x="370" y="20" width="240" height="42" rx="4" fill="#14213d" stroke="#b08d57" stroke-width="2" />
+                <text x="490" y="46" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="700" fill="#ffffff">Chief Information Officer (CIO)</text>
+              </g>
+
+              <!-- Security Administrator -->
+              <g class="svg-node" id="node-it-sec" onclick="inspectItNode('sec')">
+                <rect x="590" y="90" width="170" height="38" rx="4" fill="#fffdf8" stroke="#b08d57" stroke-width="1.5" />
+                <text x="675" y="114" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#8a6a35">Security Administrator</text>
+              </g>
+
+              <!-- Branch 1: Systems Development -->
+              <g class="svg-node" id="node-it-dev" onclick="inspectItNode('dev')">
+                <rect x="140" y="190" width="180" height="50" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="2" />
+                <text x="230" y="214" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">Systems Development</text>
+                <text x="230" y="230" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Analisis &amp; Koding</text>
+              </g>
+
+              <!-- Sub: Systems Analyst -->
+              <g class="svg-node" id="node-it-analyst" onclick="inspectItNode('analyst')">
+                <rect x="100" y="300" width="120" height="42" rx="4" fill="#ece5d4" stroke="#14213d" stroke-width="1" />
+                <text x="160" y="324" text-anchor="middle" font-size="10.5" font-family="'Inter'" font-weight="600" fill="#1c1f26">Systems Analyst</text>
+                <text x="160" y="336" text-anchor="middle" font-size="8" font-family="'JetBrains Mono'" fill="#4f5360">Desain Sistem</text>
+              </g>
+              <!-- Sub: Programmers -->
+              <g class="svg-node" id="node-it-programmers" onclick="inspectItNode('programmers')">
+                <rect x="240" y="300" width="120" height="42" rx="4" fill="#ece5d4" stroke="#14213d" stroke-width="1" />
+                <text x="300" y="324" text-anchor="middle" font-size="10.5" font-family="'Inter'" font-weight="600" fill="#1c1f26">Programmers</text>
+                <text x="300" y="336" text-anchor="middle" font-size="8" font-family="'JetBrains Mono'" fill="#9b2c2c">Read-Only Live Files</text>
+              </g>
+
+              <!-- Branch 2: Operations -->
+              <g class="svg-node" id="node-it-ops" onclick="inspectItNode('ops')">
+                <rect x="400" y="190" width="180" height="50" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="2" />
+                <text x="490" y="214" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">Operations</text>
+                <text x="490" y="230" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Eksekusi Batch &amp; Harian</text>
+              </g>
+
+              <!-- Sub: Computer Operators -->
+              <g class="svg-node" id="node-it-operators" onclick="inspectItNode('operators')">
+                <rect x="360" y="300" width="120" height="42" rx="4" fill="#ece5d4" stroke="#14213d" stroke-width="1" />
+                <text x="420" y="324" text-anchor="middle" font-size="10" font-family="'Inter'" font-weight="600" fill="#1c1f26">Computer Operators</text>
+                <text x="420" y="336" text-anchor="middle" font-size="8" font-family="'JetBrains Mono'" fill="#4f5360">Read &amp; Run Only</text>
+              </g>
+              <!-- Sub: Network Administrator -->
+              <g class="svg-node" id="node-it-netadmin" onclick="inspectItNode('netadmin')">
+                <rect x="500" y="300" width="120" height="42" rx="4" fill="#ece5d4" stroke="#14213d" stroke-width="1" />
+                <text x="560" y="324" text-anchor="middle" font-size="10" font-family="'Inter'" font-weight="600" fill="#1c1f26">Network Admin</text>
+                <text x="560" y="336" text-anchor="middle" font-size="8" font-family="'JetBrains Mono'" fill="#4f5360">Jaringan &amp; Backup</text>
+              </g>
+
+              <!-- Branch 3: Data Control -->
+              <g class="svg-node" id="node-it-datacontrol" onclick="inspectItNode('datacontrol')">
+                <rect x="660" y="190" width="180" height="50" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="2" />
+                <text x="750" y="214" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">Data Control</text>
+                <text x="750" y="230" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Verifikasi Batch Totals</text>
+              </g>
+
+              <!-- Sub: Data Input/Output Control -->
+              <g class="svg-node" id="node-it-io" onclick="inspectItNode('io')">
+                <rect x="620" y="300" width="120" height="42" rx="4" fill="#ece5d4" stroke="#14213d" stroke-width="1" />
+                <text x="680" y="324" text-anchor="middle" font-size="9.5" font-family="'Inter'" font-weight="600" fill="#1c1f26">Data I/O Control</text>
+                <text x="680" y="336" text-anchor="middle" font-size="8" font-family="'JetBrains Mono'" fill="#4f5360">Cek Batch &amp; Output</text>
+              </g>
+              <!-- Sub: Database Administrator (DBA) -->
+              <g class="svg-node" id="node-it-dba" onclick="inspectItNode('dba')">
+                <rect x="760" y="300" width="120" height="42" rx="4" fill="#ece5d4" stroke="#14213d" stroke-width="1" />
+                <text x="820" y="324" text-anchor="middle" font-size="10" font-family="'Inter'" font-weight="600" fill="#1c1f26">DBA (Database)</text>
+                <text x="820" y="336" text-anchor="middle" font-size="8" font-family="'JetBrains Mono'" fill="#2d5a4a">Akses &amp; Skema DB</text>
+              </g>
+
+              <!-- Bottom Layer: General Controls vs Application Controls (Figure 11-4) -->
+              <rect x="80" y="380" width="820" height="75" rx="35" fill="#14213d" fill-opacity="0.08" stroke="#14213d" stroke-width="2" stroke-dasharray="6,4" />
+              <text x="490" y="405" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">GENERAL CONTROLS (PENGENDALIAN UMUM TI)</text>
+              
+              <!-- Mini app nodes inside General Controls -->
+              <rect x="110" y="415" width="170" height="30" rx="3" fill="#ffffff" stroke="#b08d57" />
+              <text x="195" y="434" text-anchor="middle" font-size="10" font-family="'Inter'" font-weight="600" fill="#14213d">Sales App Controls</text>
+
+              <rect x="305" y="415" width="170" height="30" rx="3" fill="#ffffff" stroke="#b08d57" />
+              <text x="390" y="434" text-anchor="middle" font-size="10" font-family="'Inter'" font-weight="600" fill="#14213d">Cash Receipts Controls</text>
+
+              <rect x="500" y="415" width="170" height="30" rx="3" fill="#ffffff" stroke="#b08d57" />
+              <text x="585" y="434" text-anchor="middle" font-size="10" font-family="'Inter'" font-weight="600" fill="#14213d">Payroll App Controls</text>
+
+              <rect x="695" y="415" width="180" height="30" rx="3" fill="#ffffff" stroke="#b08d57" />
+              <text x="785" y="434" text-anchor="middle" font-size="10" font-family="'Inter'" font-weight="600" fill="#14213d">Acquisitions &amp; AP Controls</text>
+            </svg>
+          </div>
+
+          <!-- Dynamic IT Node Inspector -->
+          <div id="it-node-details" class="mt-4 p-4 bg-sand/50 rounded border hairline text-xs space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           DIAGRAM 3: PENGUJIAN OTOMATIS (FIGURE 12-9 & 12-10)
+           ========================================== -->
+      <div id="view-diag-auto" class="diagram-canvas-block hidden space-y-4">
+        <div class="bg-leaf p-4 rounded hairline shadow-sm brass-border-t">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-darkbrass font-mono">Gambar 12-9 &amp; 12-10 Arens et al.</span>
+              <h3 class="text-lg font-headline font-bold text-navy">Diagram Arsitektur Pengujian Pengendalian Otomatis</h3>
+            </div>
+            <!-- Sub toggle for auto methods -->
+            <div class="flex gap-1.5">
+              <button onclick="switchAutoTestingView('test-data')" id="btn-sub-auto-1" class="px-2.5 py-1 bg-navy text-paper text-xs font-semibold rounded">
+                Test Data Approach (Fig 12-9)
+              </button>
+              <button onclick="switchAutoTestingView('parallel')" id="btn-sub-auto-2" class="px-2.5 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand">
+                Parallel Simulation (Fig 12-10)
+              </button>
+              <button onclick="switchAutoTestingView('eam')" id="btn-sub-auto-3" class="px-2.5 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand">
+                Embedded Audit Module (EAM)
+              </button>
+            </div>
+          </div>
+
+          <!-- SVG Visual Diagram 3: Test Data Approach -->
+          <div id="panel-svg-testdata" class="overflow-x-auto custom-scroll bg-paper/60 p-2 rounded hairline border-dashed">
+            <svg viewBox="0 0 980 400" class="w-full min-w-[850px] select-none">
+              <!-- Animated Links -->
+              <path d="M 230 110 L 370 110" fill="none" stroke="#14213d" stroke-width="2.5" marker-end="url(#arrow-navy)" class="flow-wire" />
+              <path d="M 490 145 L 490 200" fill="none" stroke="#14213d" stroke-width="2.5" marker-end="url(#arrow-navy)" class="flow-wire" />
+              <path d="M 490 265 L 490 310" fill="none" stroke="#14213d" stroke-width="2.5" marker-end="url(#arrow-navy)" class="flow-wire" />
+              <path d="M 750 110 L 750 335 L 610 335" fill="none" stroke="#b08d57" stroke-width="2.5" marker-end="url(#arrow)" class="flow-wire" />
+              <path d="M 490 360 L 490 380 L 490 380" fill="none" stroke="#9b2c2c" stroke-width="2" />
+
+              <!-- Input Test Data -->
+              <g class="svg-node" onclick="inspectAutoDetail('testdata-input')">
+                <rect x="40" y="80" width="190" height="65" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="2" />
+                <text x="135" y="105" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">Input Test Transactions</text>
+                <text x="135" y="123" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Transaksi Valid &amp; Invalid</text>
+              </g>
+
+              <!-- Client Application Programs -->
+              <g class="svg-node" onclick="inspectAutoDetail('testdata-program')">
+                <rect x="370" y="80" width="240" height="65" rx="4" fill="#14213d" stroke="#b08d57" stroke-width="2" />
+                <text x="490" y="105" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="700" fill="#ffffff">Client Application Programs</text>
+                <text x="490" y="123" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#b08d57">(Batch / Online System)</text>
+              </g>
+
+              <!-- Auditor Predicted Results -->
+              <g class="svg-node" onclick="inspectAutoDetail('testdata-predicted')">
+                <rect x="650" y="80" width="200" height="65" rx="4" fill="#fffdf8" stroke="#b08d57" stroke-width="2" />
+                <text x="750" y="105" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#8a6a35">Auditor-Predicted Results</text>
+                <text x="750" y="123" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Ekspektasi Output Logis</text>
+              </g>
+
+              <!-- Control Test Results (Client Actual Output) -->
+              <g class="svg-node" onclick="inspectAutoDetail('testdata-actual')">
+                <rect x="400" y="200" width="180" height="65" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="1.5" />
+                <text x="490" y="225" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#1c1f26">Control Test Results</text>
+                <text x="490" y="243" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Output Aktual Sistem</text>
+              </g>
+
+              <!-- Comparison Node -->
+              <g class="svg-node" onclick="inspectAutoDetail('testdata-compare')">
+                <rect x="370" y="310" width="240" height="50" rx="4" fill="#ece5d4" stroke="#14213d" stroke-width="2" />
+                <text x="490" y="333" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">Auditor Makes Comparisons</text>
+                <text x="490" y="348" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Pencocokan Hasil vs Prediksi</text>
+              </g>
+
+              <!-- Differences / Exception Report -->
+              <g class="svg-node" onclick="inspectAutoDetail('testdata-exception')">
+                <rect x="370" y="380" width="240" height="15" rx="2" fill="#9b2c2c" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- SVG Visual Diagram 3: Parallel Simulation (Initially hidden) -->
+          <div id="panel-svg-parallel" class="overflow-x-auto custom-scroll bg-paper/60 p-2 rounded hairline border-dashed hidden">
+            <svg viewBox="0 0 980 400" class="w-full min-w-[850px] select-none">
+              <!-- Paths -->
+              <path d="M 490 65 L 290 120" fill="none" stroke="#14213d" stroke-width="2" marker-end="url(#arrow-navy)" class="flow-wire" />
+              <path d="M 490 65 L 690 120" fill="none" stroke="#14213d" stroke-width="2" marker-end="url(#arrow-navy)" class="flow-wire" />
+              <path d="M 290 185 L 290 220" fill="none" stroke="#14213d" stroke-width="2" marker-end="url(#arrow-navy)" />
+              <path d="M 690 185 L 690 220" fill="none" stroke="#14213d" stroke-width="2" marker-end="url(#arrow-navy)" />
+              <path d="M 290 270 L 410 320" fill="none" stroke="#2d5a4a" stroke-width="2" marker-end="url(#arrow-green)" />
+              <path d="M 690 270 L 570 320" fill="none" stroke="#14213d" stroke-width="2" marker-end="url(#arrow-navy)" />
+
+              <!-- Master Production Data -->
+              <g class="svg-node" onclick="inspectAutoDetail('parallel-prod')">
+                <rect x="370" y="15" width="240" height="50" rx="4" fill="#14213d" stroke="#b08d57" stroke-width="2" />
+                <text x="490" y="38" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#ffffff">Production Transactions &amp; DB</text>
+                <text x="490" y="52" text-anchor="middle" font-size="8.5" font-family="'JetBrains Mono'" fill="#b08d57">Data Transaksi Riil Klien</text>
+              </g>
+
+              <!-- Branch Left: Auditor-Prepared Program (GAS) -->
+              <g class="svg-node" onclick="inspectAutoDetail('parallel-auditor-prog')">
+                <rect x="180" y="120" width="220" height="65" rx="4" fill="#e3e6ee" stroke="#2d5a4a" stroke-width="2" />
+                <text x="290" y="145" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#2d5a4a">Auditor-Prepared Program</text>
+                <text x="290" y="163" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#1c1f26">(Software ACL / IDEA / Script)</text>
+              </g>
+
+              <!-- Branch Right: Client Application System -->
+              <g class="svg-node" onclick="inspectAutoDetail('parallel-client-prog')">
+                <rect x="580" y="120" width="220" height="65" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="2" />
+                <text x="690" y="145" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#14213d">Client Application System</text>
+                <text x="690" y="163" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Sistem Produksi Klien</text>
+              </g>
+
+              <!-- Auditor Results Output -->
+              <rect x="200" y="220" width="180" height="50" rx="4" fill="#fffdf8" stroke="#2d5a4a" stroke-width="1.5" />
+              <text x="290" y="245" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#2d5a4a">Auditor Results</text>
+              <text x="290" y="259" text-anchor="middle" font-size="8.5" font-family="'JetBrains Mono'" fill="#4f5360">Hasil Rekalkulasi Independen</text>
+
+              <!-- Client Results Output -->
+              <rect x="600" y="220" width="180" height="50" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="1.5" />
+              <text x="690" y="245" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#14213d">Client Results</text>
+              <text x="690" y="259" text-anchor="middle" font-size="8.5" font-family="'JetBrains Mono'" fill="#4f5360">Hasil Laporan Klien</text>
+
+              <!-- Central Comparator -->
+              <g class="svg-node" onclick="inspectAutoDetail('parallel-compare')">
+                <rect x="370" y="310" width="240" height="60" rx="4" fill="#14213d" stroke="#b08d57" stroke-width="2" />
+                <text x="490" y="335" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#ffffff">Automated Comparison</text>
+                <text x="490" y="352" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#b08d57">Exception Report Noting Differences</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- SVG Visual Diagram 3: Embedded Audit Module (Initially hidden) -->
+          <div id="panel-svg-eam" class="overflow-x-auto custom-scroll bg-paper/60 p-2 rounded hairline border-dashed hidden">
+            <svg viewBox="0 0 980 340" class="w-full min-w-[850px] select-none">
+              <path d="M 180 150 L 260 150" fill="none" stroke="#14213d" stroke-width="2.5" marker-end="url(#arrow-navy)" class="flow-wire" />
+              <path d="M 440 185 L 440 240" fill="none" stroke="#9b2c2c" stroke-width="2.5" marker-end="url(#arrow)" class="flow-wire" />
+              <path d="M 620 150 L 700 150" fill="none" stroke="#14213d" stroke-width="2.5" marker-end="url(#arrow-navy)" />
+
+              <!-- Client Application host container -->
+              <rect x="260" y="60" width="360" height="180" rx="6" fill="#ece5d4" stroke="#14213d" stroke-width="2" stroke-dasharray="4,4" />
+              <text x="440" y="90" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="700" fill="#14213d">Client Host ERP System (Real-Time Engine)</text>
+
+              <!-- Regular Transaction Stream -->
+              <rect x="40" y="125" width="140" height="50" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="1.5" />
+              <text x="110" y="148" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#1c1f26">Transaction Stream</text>
+              <text x="110" y="162" text-anchor="middle" font-size="8.5" font-family="'JetBrains Mono'" fill="#4f5360">Aliran Data Harian</text>
+
+              <!-- Embedded Audit Module Core -->
+              <g class="svg-node active" onclick="inspectAutoDetail('eam-module')">
+                <rect x="310" y="115" width="260" height="70" rx="4" fill="#14213d" stroke="#b08d57" stroke-width="2" />
+                <text x="440" y="142" text-anchor="middle" font-size="12" font-family="'Inter'" font-weight="700" fill="#ffffff">Embedded Audit Module (EAM)</text>
+                <text x="440" y="160" text-anchor="middle" font-size="9.5" font-family="'JetBrains Mono'" fill="#b08d57">Kriteria: Nilai &gt; $25,000 / Red-Flag</text>
+              </g>
+
+              <!-- Standard Client Database -->
+              <rect x="700" y="125" width="160" height="50" rx="4" fill="#fffdf8" stroke="#14213d" stroke-width="1.5" />
+              <text x="780" y="148" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="600" fill="#1c1f26">Standard DB Update</text>
+              <text x="780" y="162" text-anchor="middle" font-size="8.5" font-family="'JetBrains Mono'" fill="#4f5360">Post Buku Besar</text>
+
+              <!-- Auditor Audit Log File -->
+              <g class="svg-node" onclick="inspectAutoDetail('eam-logfile')">
+                <rect x="330" y="240" width="220" height="60" rx="4" fill="#fffdf8" stroke="#9b2c2c" stroke-width="2" />
+                <text x="440" y="265" text-anchor="middle" font-size="11" font-family="'Inter'" font-weight="700" fill="#9b2c2c">Auditor Secure Log File</text>
+                <text x="440" y="282" text-anchor="middle" font-size="9" font-family="'JetBrains Mono'" fill="#4f5360">Salinan Transaksi Material Khusus</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Dynamic Auto Testing Inspector Details -->
+          <div id="auto-node-details" class="mt-4 p-4 bg-sand/50 rounded border hairline text-xs space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================
+         TAB 2: MODEL RISIKO & ARIA-ARIR (EXISTING INTEGRATED)
+         ======================================================== -->
+    <section id="tab-risk" class="tab-pane hidden space-y-6">
+      <div class="border-b hairline pb-4">
+        <span class="text-xs font-semibold text-darkbrass uppercase tracking-wider">Formula Inti Risiko Audit (Tabel 17-2 &amp; 17-13)</span>
+        <h2 class="text-2xl font-headline font-normal text-navy">Dinamika ARIA, ARIR, dan Hubungan Pengujian</h2>
+        <p class="text-xs md:text-sm text-graphite mt-1">
+          Kuantifikasi bagaimana efektivitas pengendalian intern dan hasil pengujian transaksi memodulasi tingkat risiko penerimaan salah (ARIA).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Risk Calculator -->
+        <div class="lg:col-span-5 bg-leaf p-6 rounded hairline space-y-4 shadow-sm">
+          <h3 class="font-headline font-bold text-base text-navy flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brass"></i> Kalkulator Risiko Deteksi (PDR &amp; ARIA)
+          </h3>
+          <p class="text-xs text-graphite">Model: <code class="font-mono bg-sand px-1.5 py-0.5 rounded text-navy">PDR = AAR / (IR &times; CR)</code></p>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-graphite mb-1">
+                <span>Acceptable Audit Risk (AAR)</span>
+                <span id="lbl-val-aar" class="text-navy font-mono">5%</span>
+              </div>
+              <input type="range" id="inp-aar" min="1" max="10" step="1" value="5" class="w-full accent-navy cursor-pointer" oninput="calcRiskDynamics()">
+              <span class="text-[11px] text-gray-500">Tingkat kerelaan auditor menerima salah saji material pada laporan keuangan final.</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-graphite mb-1">
+                <span>Inherent Risk (IR)</span>
+                <span id="lbl-val-ir" class="text-navy font-mono">80%</span>
+              </div>
+              <input type="range" id="inp-ir" min="20" max="100" step="10" value="80" class="w-full accent-navy cursor-pointer" oninput="calcRiskDynamics()">
+              <span class="text-[11px] text-gray-500">Kerentanan akun terhadap salah saji tanpa memperhitungkan pengendalian internal.</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-graphite mb-1">
+                <span>Control Risk (CR / Hasil TOC)</span>
+                <span id="lbl-val-cr" class="text-navy font-mono">50%</span>
+              </div>
+              <input type="range" id="inp-cr" min="10" max="100" step="10" value="50" class="w-full accent-navy cursor-pointer" oninput="calcRiskDynamics()">
+              <span class="text-[11px] text-gray-500">Efektivitas pengendalian klien (CR rendah menandakan kontrol kuat).</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-graphite mb-1">Keyakinan Bukti Substantif Lain (STOT &amp; SAP)</label>
+              <select id="inp-sub-other" class="w-full p-2 bg-sand text-xs font-medium rounded border hairline text-navy" onchange="calcRiskDynamics()">
+                <option value="high">Tinggi (STOT &amp; Prosedur Analitis Nihil Kesalahan)</option>
+                <option value="moderate" selected>Moderat (Hasil Analitis Konsisten &amp; Mendukung)</option>
+                <option value="low">Rendah / Tidak Ada (Sangat Mengandalkan Uji Saldo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-4 bg-navyLight rounded border border-navy/20 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs uppercase font-semibold text-navy">Planned Detection Risk (PDR):</span>
+              <span id="res-pdr" class="text-lg font-mono font-bold text-navy">12.5%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs uppercase font-semibold text-darkbrass">ARIA yang Ditetapkan:</span>
+              <span id="res-aria" class="text-lg font-mono font-bold text-darkbrass">15.0%</span>
+            </div>
+            <p id="res-impact-desc" class="text-xs text-graphite pt-2 border-t hairline leading-relaxed">
+              Kontrol internal cukup efektif. Ukuran sampel pengujian rincian saldo (TDB) berada pada tingkat moderat.
+            </p>
+          </div>
+        </div>
+
+        <!-- ARIA vs ARIR Decision Matrix -->
+        <div class="lg:col-span-7 bg-leaf p-6 rounded hairline space-y-4 shadow-sm">
+          <h3 class="font-headline font-bold text-base text-navy flex items-center gap-2">
+            <i data-lucide="scale" class="w-4 h-4 text-brass"></i> Matriks Risiko Sampling Moneter (Tabel 17-13)
+          </h3>
+          <p class="text-xs text-graphite">
+            Dalam pengujian rincian saldo, auditor menghadapi trade-off antara risiko audit (efektivitas) dan pemborosan biaya (efisiensi):
+          </p>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-sand text-navy font-semibold uppercase tracking-wider border-b-2 border-brass">
+                  <th class="p-2.5">Keputusan Audit</th>
+                  <th class="p-2.5">Kondisi Riil: Populasi Salah Saji Material</th>
+                  <th class="p-2.5">Kondisi Riil: Populasi Wajar / Tanpa Salah Saji</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y hairline">
+                <tr>
+                  <td class="p-2.5 font-bold text-navy bg-paper">Menyimpulkan Populasi Salah Saji Material (Tolak)</td>
+                  <td class="p-2.5 text-bottleGreen font-medium bg-green-50/50">
+                    <div class="flex items-center gap-1 font-bold">
+                      <i data-lucide="check" class="w-3.5 h-3.5"></i> Kesimpulan Tepat
+                    </div>
+                    Auditor meminta adjustment atau memberi opini wajar dengan pengecualian.
+                  </td>
+                  <td class="p-2.5 text-dangerRed font-medium bg-red-50/50">
+                    <div class="font-bold">ARIR (Alpha Risk)</div>
+                    Risiko Penolakan Salah. Mengakibatkan biaya audit membengkak karena perluasan sampel berlebih.
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold text-navy bg-paper">Menyimpulkan Populasi Wajar (Terima)</td>
+                  <td class="p-2.5 text-dangerRed font-medium bg-red-50/50">
+                    <div class="font-bold">ARIA (Beta Risk)</div>
+                    Risiko Penerimaan Salah. Berbahaya: auditor gagal mendeteksi salah saji, berisiko litigasi hukum.
+                  </td>
+                  <td class="p-2.5 text-bottleGreen font-medium bg-green-50/50">
+                    <div class="flex items-center gap-1 font-bold">
+                      <i data-lucide="check" class="w-3.5 h-3.5"></i> Kesimpulan Tepat
+                    </div>
+                    Auditor menerbitkan opini wajar tanpa pengecualian secara sah.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 bg-sand rounded text-xs text-graphite space-y-1">
+            <div class="font-bold text-navy flex items-center gap-1">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-brass"></i> Catatan Teknis Auditor (Arens et al.):
+            </div>
+            <p>ARIA dikendalikan secara formal baik pada sampling nonstatistik maupun statistik (MUS). Standar industri umumnya menargetkan ARIA pada 5% (high assurance) atau 10% (standard assurance).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 3: 14 LANGKAH SAMPLING AUDIT SALDO
+         ======================================================== -->
+    <section id="tab-steps" class="tab-pane hidden space-y-6">
+      <div class="border-b hairline pb-4">
+        <span class="text-xs font-semibold text-darkbrass uppercase tracking-wider">Metodologi Komprehensif Bab 17</span>
+        <h2 class="text-2xl font-headline font-normal text-navy">14 Langkah Pelaksanaan Audit Sampling Saldo Akun</h2>
+        <p class="text-xs md:text-sm text-graphite mt-1">
+          Tahapan baku perancangan, pemilihan, pelaksanaan, dan generalisasi hasil pengujian rincian saldo.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <!-- List of Steps -->
+        <div class="md:col-span-5 space-y-2 max-h-[560px] overflow-y-auto custom-scroll pr-2">
+          <!-- Step items rendered by JS -->
+          <div id="step-nav-container" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Detail of Selected Step -->
+        <div class="md:col-span-7 bg-leaf p-6 rounded hairline border-t-2 border-brass shadow-sm space-y-4">
+          <div class="flex justify-between items-center text-xs">
+            <span id="step-phase-badge" class="bg-navy text-paper px-2 py-0.5 rounded font-mono font-bold">Fase I</span>
+            <span id="step-index-indicator" class="text-graphite font-mono">Langkah 1 dari 14</span>
+          </div>
+
+          <h3 id="step-title-display" class="font-headline font-bold text-xl text-navy">
+            1. Menyatakan Tujuan Pengujian Audit
+          </h3>
+
+          <div id="step-objective-box" class="p-3 bg-sand rounded text-xs font-medium text-navy border-l-2 border-brass">
+            Memverifikasi apakah saldo akun yang sedang diaudit disajikan secara wajar.
+          </div>
+
+          <div id="step-content-display" class="text-xs md:text-sm text-graphite leading-relaxed space-y-3">
+            <!-- Content -->
+          </div>
+
+          <div class="pt-4 border-t hairline flex justify-between">
+            <button onclick="navStep(-1)" class="px-3 py-1.5 border hairline rounded text-xs font-semibold text-navy hover:bg-sand transition flex items-center gap-1">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Sebelumnya
+            </button>
+            <button onclick="navStep(1)" class="px-3 py-1.5 bg-navy text-paper rounded text-xs font-semibold hover:bg-navy/90 transition flex items-center gap-1">
+              Selanjutnya <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 3: MONETARY UNIT SAMPLING (MUS) LAB
+         ======================================================== -->
+    <section id="tab-mus" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-2 border-b hairline pb-4">
+        <div>
+          <span class="text-xs font-semibold text-darkbrass uppercase tracking-wider">Sampling Berbasis Dolar Statistik (MUS)</span>
+          <h2 class="text-2xl font-headline font-normal text-navy">Simulator MUS &amp; Evaluasi Batas Atas Salah Saji (UMB)</h2>
+          <p class="text-xs md:text-sm text-graphite mt-1">
+            Setiap $1 bernilai sebagai unit sampel. Mengintegrasikan konsep <em>Tainting</em>, <em>Basic Precision</em>, dan <em>Incremental Allowance</em>.
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="loadMusPreset('hillsburg')" class="px-3 py-1.5 bg-sand text-navy rounded text-xs font-medium hover:bg-sand/80 border hairline">
+            Kasus Arens (Hillsburg Hardware)
+          </button>
+          <button onclick="loadMusPreset('highRisk')" class="px-3 py-1.5 bg-sand text-navy rounded text-xs font-medium hover:bg-sand/80 border hairline">
+            Skenario Salah Saji Tinggi
+          </button>
+        </div>
+      </div>
+
+      <!-- Input and Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-leaf p-4 rounded hairline space-y-2">
+          <label class="block text-xs font-semibold text-graphite">Nilai Buku Populasi ($)</label>
+          <input type="number" id="mus-pop" value="5000000" step="50000" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="calculateMUS()">
+          <span class="text-[11px] text-gray-500">Total nilai buku akun neraca</span>
+        </div>
+
+        <div class="bg-leaf p-4 rounded hairline space-y-2">
+          <label class="block text-xs font-semibold text-graphite">Tolerable Misstatement (TM) ($)</label>
+          <input type="number" id="mus-tm" value="150000" step="5000" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="calculateMUS()">
+          <span class="text-[11px] text-gray-500">Materialitas pelaksanaan alokasi</span>
+        </div>
+
+        <div class="bg-leaf p-4 rounded hairline space-y-2">
+          <label class="block text-xs font-semibold text-graphite">Expected Misstatement (EPM) ($)</label>
+          <input type="number" id="mus-epm" value="15000" step="1000" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="calculateMUS()">
+          <span class="text-[11px] text-gray-500">Estimasi awal salah saji</span>
+        </div>
+
+        <div class="bg-leaf p-4 rounded hairline space-y-2">
+          <label class="block text-xs font-semibold text-graphite">ARIA (Acceptable Risk)</label>
+          <select id="mus-aria-select" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" onchange="calculateMUS()">
+            <option value="0.05">5% (Keyakinan 95%)</option>
+            <option value="0.10" selected>10% (Keyakinan 90% - Buku)</option>
+            <option value="0.15">15% (Keyakinan 85%)</option>
+            <option value="0.20">20% (Keyakinan 80%)</option>
+          </select>
+          <span class="text-[11px] text-gray-500">Tingkat keyakinan statistik</span>
+        </div>
+      </div>
+
+      <!-- KPI Outputs -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-navy p-4 rounded text-paper">
+          <span class="text-[11px] uppercase tracking-wider text-brass">Faktor Keyakinan:</span>
+          <div id="mus-kpi-cf" class="text-xl md:text-2xl font-mono font-bold mt-1">2.77</div>
+          <span class="text-[10px] text-gray-300">Tabel 17-5 (Arens)</span>
+        </div>
+        <div class="bg-navy p-4 rounded text-paper">
+          <span class="text-[11px] uppercase tracking-wider text-brass">Ukuran Sampel (n):</span>
+          <div id="mus-kpi-n" class="text-xl md:text-2xl font-mono font-bold mt-1">93 item</div>
+          <span class="text-[10px] text-gray-300">Sample size moneter</span>
+        </div>
+        <div class="bg-navy p-4 rounded text-paper">
+          <span class="text-[11px] uppercase tracking-wider text-brass">Sampling Interval (I):</span>
+          <div id="mus-kpi-interval" class="text-xl md:text-2xl font-mono font-bold mt-1">$53,763</div>
+          <span class="text-[10px] text-gray-300">Jarak seleksi sistematis</span>
+        </div>
+        <div class="bg-navy p-4 rounded text-paper">
+          <span class="text-[11px] uppercase tracking-wider text-brass">Basic Precision (BP):</span>
+          <div id="mus-kpi-bp" class="text-xl md:text-2xl font-mono font-bold mt-1">$124,192</div>
+          <span class="text-[10px] text-gray-300">Penyisihan 0 misstatement</span>
+        </div>
+      </div>
+
+      <!-- Charts & Visual Stack -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-leaf p-6 rounded hairline space-y-4 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="font-headline font-bold text-sm text-navy">Komposisi Upper Misstatement Bound (UMB) vs TM</h3>
+            <span id="mus-status-tag" class="text-xs px-2.5 py-0.5 rounded font-bold uppercase"></span>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="canvas-mus-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-leaf p-6 rounded hairline space-y-3 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-headline font-bold text-sm text-navy mb-2">Formula Batas Salah Saji Atas (UMB)</h3>
+            <div class="p-3 bg-sand rounded font-mono text-xs text-navy leading-relaxed mb-3">
+              UMB = Basic Precision + Projected Misstatement + Incremental Allowance
+            </div>
+            <ul class="text-xs text-graphite space-y-2 leading-relaxed">
+              <li>&bull; <strong>Basic Precision:</strong> Interval &times; Faktor Keyakinan untuk 0 salah saji.</li>
+              <li>&bull; <strong>Tainting:</strong> Rasio salah saji terhadap nilai buku tercatat <code class="font-mono">(Recorded - Audited) / Recorded</code>.</li>
+              <li>&bull; <strong>Akun &ge; Interval:</strong> Diperiksa 100%, salah saji dimasukkan tanpa dikalikan faktor inkremental.</li>
+            </ul>
+          </div>
+          <div id="mus-summary-box" class="p-4 rounded text-xs space-y-1">
+            <!-- Dynamic verdict text -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tainting Interactive Table -->
+      <div class="bg-leaf p-6 rounded hairline space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h3 class="font-headline font-bold text-base text-navy">Tabel Evaluasi Tainting Sampel (Ilustrasi Kasus Bab 17)</h3>
+            <p class="text-xs text-graphite">Daftar item sampel dengan salah saji moneter dan pembobotan faktor risiko sampling inkremental.</p>
+          </div>
+          <button onclick="addMusRow()" class="px-3 py-1.5 bg-navy text-paper rounded text-xs font-semibold hover:bg-navy/90 flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Temuan Sampel
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-sand text-navy font-semibold uppercase tracking-wider border-b-2 border-brass">
+                <th class="p-2.5">Item Audit</th>
+                <th class="p-2.5">Nilai Buku ($)</th>
+                <th class="p-2.5">Nilai Audit ($)</th>
+                <th class="p-2.5">Salah Saji ($)</th>
+                <th class="p-2.5">Tainting (%)</th>
+                <th class="p-2.5">Proyeksi ($)</th>
+                <th class="p-2.5">&Delta; Faktor</th>
+                <th class="p-2.5">Batas Atas Tambahan ($)</th>
+                <th class="p-2.5 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="mus-tainting-tbody" class="divide-y hairline font-mono">
+              <!-- Dynamically populated rows -->
+            </tbody>
+            <tfoot class="bg-sand/60 font-mono font-bold text-navy border-t-2 border-brass">
+              <tr>
+                <td colspan="5" class="p-2.5 text-right font-sans uppercase">Total Proyeksi &amp; UMB Final:</td>
+                <td id="mus-tfoot-proj" class="p-2.5">$0</td>
+                <td class="p-2.5">-</td>
+                <td id="mus-tfoot-umb" class="p-2.5 text-navy font-bold">$0</td>
+                <td class="p-2.5"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 4: VARIABLES SAMPLING
+         ======================================================== -->
+    <section id="tab-variables" class="tab-pane hidden space-y-6">
+      <div class="border-b hairline pb-4">
+        <span class="text-xs font-semibold text-darkbrass uppercase tracking-wider">Metode Variabel Klasik (Normal Curve Theory)</span>
+        <h2 class="text-2xl font-headline font-normal text-navy">Difference, Ratio, dan Mean-per-Unit (MPU) Estimation</h2>
+        <p class="text-xs md:text-sm text-graphite mt-1">
+          Penarikan kesimpulan berdasarkan kurva distribusi normal Gauss dari populasi akun fisik (Hart Lumber Co. Case).
+        </p>
+      </div>
+
+      <!-- Sub Tabs for Variables Methods -->
+      <div class="flex gap-2 border-b hairline pb-2">
+        <button onclick="setVarMethod('diff')" id="vbtn-diff" class="vmethod-btn px-3 py-1.5 bg-navy text-paper text-xs font-semibold rounded">
+          Difference Estimation
+        </button>
+        <button onclick="setVarMethod('ratio')" id="vbtn-ratio" class="vmethod-btn px-3 py-1.5 bg-sand text-navy text-xs font-semibold rounded">
+          Ratio Estimation
+        </button>
+        <button onclick="setVarMethod('mpu')" id="vbtn-mpu" class="vmethod-btn px-3 py-1.5 bg-sand text-navy text-xs font-semibold rounded">
+          Mean-per-Unit (MPU)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Variable Simulator Input -->
+        <div class="lg:col-span-5 bg-leaf p-6 rounded hairline space-y-4 shadow-sm">
+          <h3 id="var-method-title" class="font-headline font-bold text-base text-navy">
+            Difference Estimation (Estimasi Selisih)
+          </h3>
+          <p id="var-method-desc" class="text-xs text-graphite leading-relaxed">
+            Mengukur selisih antara nilai tercatat klien dan nilai audit untuk setiap item. Paling efektif bila variasi selisih relatif kecil.
+          </p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-graphite">Ukuran Populasi (N Akun)</label>
+              <input type="number" id="var-inp-pop-n" value="4000" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="runVariablesSimulation()">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-graphite">Ukuran Sampel (n)</label>
+              <input type="number" id="var-inp-n" value="100" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="runVariablesSimulation()">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-graphite">Rata-rata Selisih per Item ($)</label>
+              <input type="number" id="var-inp-dbar" value="2.26" step="0.1" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="runVariablesSimulation()">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-graphite">Standar Deviasi Selisih ($)</label>
+              <input type="number" id="var-inp-sd" value="51.2" step="0.5" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="runVariablesSimulation()">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-graphite">Tolerable Misstatement (TM) ($)</label>
+              <input type="number" id="var-inp-tm" value="21000" step="1000" class="w-full p-2 bg-sand text-xs font-mono font-bold rounded border hairline" oninput="runVariablesSimulation()">
+            </div>
+          </div>
+
+          <div class="p-4 bg-sand rounded space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="font-semibold text-navy">Point Estimate (D̂):</span>
+              <span id="var-out-pe" class="font-mono font-bold text-navy">$9,040</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="font-semibold text-navy">Presisi Terhitung (&plusmn; CPI):</span>
+              <span id="var-out-cpi" class="font-mono font-bold text-darkbrass">&plusmn; $10,800</span>
+            </div>
+            <div class="flex justify-between border-t hairline pt-1 font-bold">
+              <span class="text-navy">Interval Keyakinan:</span>
+              <span id="var-out-ci" class="font-mono text-bottleGreen">-$1,760 s/d +$19,840</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gaussian Distribution Chart -->
+        <div class="lg:col-span-7 bg-leaf p-6 rounded hairline space-y-4 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="font-headline font-bold text-sm text-navy">Kurva Distribusi Normal &amp; Batas Keyakinan</h3>
+            <span id="var-badge-verdict" class="text-xs px-2.5 py-0.5 rounded font-bold uppercase"></span>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="canvas-variables-chart"></canvas>
+          </div>
+          <div class="p-3 bg-sand rounded text-xs text-graphite leading-relaxed">
+            <strong>Kriteria Penerimaan:</strong> Populasi diterima sebagai disajikan secara wajar jika Batas Atas Keyakinan (UCL) &le; +TM dan Batas Bawah Keyakinan (LCL) &ge; -TM.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 5: 14 LANGKAH SAMPLING SALDO
+         ======================================================== -->
+    <section id="tab-steps" class="tab-pane hidden space-y-6">
+      <div class="border-b hairline pb-4">
+        <span class="text-xs font-semibold text-darkbrass uppercase tracking-wider">Protokol Evaluasi Akhir (Arens hlm. 618-620)</span>
+        <h2 class="text-2xl font-headline font-normal text-navy">5 Opsi Tindakan Auditor Bila Populasi Ditolak</h2>
+        <p class="text-xs md:text-sm text-graphite mt-1">
+          Bila batas salah saji melampaui Tolerable Misstatement, standar auditing mensyaratkan jalur tindakan terstruktur sebelum menarik opini audit.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <button onclick="showOptionDetail(1)" id="opt-btn-1" class="opt-nav-btn p-4 text-left bg-leaf rounded hairline brass-border-t hover:bg-sand/40 transition">
+          <span class="text-[10px] font-mono text-brass font-bold">OPSI 1</span>
+          <h4 class="font-headline font-bold text-xs text-navy mt-1">Menunda Tindakan Akhir</h4>
+          <p class="text-[11px] text-graphite mt-1">Menunggu penyelesaian siklus lain untuk analisis offset.</p>
+        </button>
+
+        <button onclick="showOptionDetail(2)" id="opt-btn-2" class="opt-nav-btn p-4 text-left bg-leaf rounded hairline hover:bg-sand/40 transition">
+          <span class="text-[10px] font-mono text-brass font-bold">OPSI 2</span>
+          <h4 class="font-headline font-bold text-xs text-navy mt-1">Perluas Ukuran Sampel</h4>
+          <p class="text-[11px] text-graphite mt-1">Menambah sampel untuk menurunkan interval presisi.</p>
+        </button>
+
+        <button onclick="showOptionDetail(3)" id="opt-btn-3" class="opt-nav-btn p-4 text-left bg-leaf rounded hairline hover:bg-sand/40 transition">
+          <span class="text-[10px] font-mono text-brass font-bold">OPSI 3</span>
+          <h4 class="font-headline font-bold text-xs text-navy mt-1">Prosedur Alternatif</h4>
+          <p class="text-[11px] text-graphite mt-1">Memeriksa penerimaan kas setelah tanggal neraca.</p>
+        </button>
+
+        <button onclick="showOptionDetail(4)" id="opt-btn-4" class="opt-nav-btn p-4 text-left bg-leaf rounded hairline hover:bg-sand/40 transition">
+          <span class="text-[10px] font-mono text-brass font-bold">OPSI 4</span>
+          <h4 class="font-headline font-bold text-xs text-navy mt-1">Minta Koreksi Klien</h4>
+          <p class="text-[11px] text-graphite mt-1">Klien membuat <em>adjusting journal entry</em>.</p>
+        </button>
+
+        <button onclick="showOptionDetail(5)" id="opt-btn-5" class="opt-nav-btn p-4 text-left bg-leaf rounded hairline hover:bg-sand/40 transition">
+          <span class="text-[10px] font-mono text-brass font-bold">OPSI 5</span>
+          <h4 class="font-headline font-bold text-xs text-navy mt-1">Modifikasi Opini</h4>
+          <p class="text-[11px] text-graphite mt-1">Menerbitkan opini Qualified atau Adverse.</p>
+        </button>
+      </div>
+
+      <!-- Action Detail Viewer -->
+      <div id="option-detail-container" class="bg-leaf p-6 rounded hairline border-l-4 border-navy shadow-sm space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 6: PROTOKOL KEPUTUSAN SAAT TM TERLAMPAUI
+         ======================================================== -->
+    <section id="tab-decision" class="tab-pane hidden space-y-6">
+      <div class="border-b hairline pb-4">
+        <span class="text-xs font-semibold text-darkbrass uppercase tracking-wider">Pengendalian Sistem Informasi (Bab 11 &amp; 12)</span>
+        <h2 class="text-2xl font-headline font-normal text-navy">Pemisahan Fungsi TI &amp; Pengendalian Aplikasi</h2>
+        <p class="text-xs md:text-sm text-graphite mt-1">
+          Arsitektur pemisahan tugas (Segregation of Duties) pada departemen TI serta mekanisme uji kendali otomatis (*Test Data, Parallel Simulation, Embedded Audit Module*).
+        </p>
+      </div>
+
+      <!-- IT Segregation Architecture Diagram (Figure 11-5) -->
+      <div class="bg-leaf p-6 rounded hairline shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline font-bold text-base text-navy flex items-center gap-2">
+            <i data-lucide="sitemap" class="w-4 h-4 text-brass"></i> Struktur Pemisahan Tugas Departemen TI (Figure 11-5 Arens)
+          </h3>
+          <span class="text-xs text-graphite font-mono">Prinsip: Pencegahan Akses Ganda Live vs Test</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
+          <div class="p-4 bg-sand rounded border hairline space-y-2">
+            <div class="text-xs font-bold font-mono text-navy uppercase">1. Pimpinan &amp; Keamanan</div>
+            <h4 class="font-headline font-bold text-sm text-navy">CIO &amp; Security Admin</h4>
+            <p class="text-xs text-graphite leading-relaxed">
+              Mengawasi rencana strategis TI. Security administrator memantau izin akses fisik/online dan tidak boleh terlibat dalam pemrograman operasional harian.
+            </p>
+          </div>
+
+          <div class="p-4 bg-sand rounded border hairline space-y-2">
+            <div class="text-xs font-bold font-mono text-navy uppercase">2. Pengembangan</div>
+            <h4 class="font-headline font-bold text-sm text-navy">Systems Dev &amp; Programmers</h4>
+            <p class="text-xs text-graphite leading-relaxed">
+              Mendesain program dan menyusun kode. Programmers hanya memiliki hak <em>Read-Only</em> terhadap file live production untuk mencegah modifikasi tidak sah.
+            </p>
+          </div>
+
+          <div class="p-4 bg-sand rounded border hairline space-y-2">
+            <div class="text-xs font-bold font-mono text-navy uppercase">3. Operasional</div>
+            <h4 class="font-headline font-bold text-sm text-navy">Computer Operators</h4>
+            <p class="text-xs text-graphite leading-relaxed">
+              Menjalankan job harian sesuai jadwal. Operator memiliki hak akses <em>Read &amp; Run</em> pada file live, namun dilarang mengakses source-code program.
+            </p>
+          </div>
+
+          <div class="p-4 bg-sand rounded border hairline space-y-2">
+            <div class="text-xs font-bold font-mono text-navy uppercase">4. Pengendalian Data</div>
+            <h4 class="font-headline font-bold text-sm text-navy">Data Control &amp; DBA</h4>
+            <p class="text-xs text-graphite leading-relaxed">
+              Memverifikasi batch totals dan output kelayakan data. Database Administrator (DBA) mengontrol skema dan akses database terpusat.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- General vs Application Controls & Auditing Approaches -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Controls Matrix -->
+        <div class="bg-leaf p-6 rounded hairline shadow-sm space-y-4">
+          <h3 class="font-headline font-bold text-base text-navy flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-brass"></i> General Controls vs Application Controls
+          </h3>
+          <div class="space-y-3 text-xs text-graphite">
+            <div class="p-3 bg-sand rounded">
+              <strong class="text-navy block mb-1">General Controls (Pengendalian Umum):</strong>
+              Berlaku menyeluruh pada infrastruktur TI: kontrol akses fisik/biometrik, manajemen perubahan sistem (pilot vs parallel testing), dan rencana pemulihan bencana (disaster recovery plan).
+            </div>
+            <div class="p-3 bg-sand rounded">
+              <strong class="text-navy block mb-1">Application Controls (Pengendalian Aplikasi):</strong>
+              <ul class="list-disc ml-4 space-y-1">
+                <li><strong>Input Controls:</strong> Layar input terformat, validasi nomor pelanggan, sequence tests, dan batch totals (financial, hash, record count).</li>
+                <li><strong>Processing Controls:</strong> Validasi reasonableness limits (misal jam kerja &le; 60 jam/minggu) dan checks aritmatika.</li>
+                <li><strong>Output Controls:</strong> Rekonsiliasi output dengan kontrol total input dan review berkala oleh user department.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automated Testing Approaches (Figure 12-9 & 12-10) -->
+        <div class="bg-leaf p-6 rounded hairline shadow-sm space-y-4">
+          <h3 class="font-headline font-bold text-base text-navy flex items-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-brass"></i> Pendekatan Pengujian Pengendalian Otomatis
+          </h3>
+          <div class="space-y-3 text-xs text-graphite">
+            <div class="p-3 bg-navyLight rounded">
+              <strong class="text-navy block mb-0.5">1. Test Data Approach (Figure 12-9):</strong>
+              Auditor memproses data uji buatan (transaksi valid &amp; tidak valid) ke dalam program aplikasi klien untuk memastikan apakah sistem menolak error dengan tepat.
+            </div>
+            <div class="p-3 bg-navyLight rounded">
+              <strong class="text-navy block mb-0.5">2. Parallel Simulation (Figure 12-10):</strong>
+              Auditor menggunakan software auditor independen (GAS seperti ACL/IDEA) untuk memproses ulang data produksi riil klien dan mencocokkan hasil perhitungan.
+            </div>
+            <div class="p-3 bg-navyLight rounded">
+              <strong class="text-navy block mb-0.5">3. Embedded Audit Module (EAM):</strong>
+              Pemasangan modul audit langsung dalam sistem klien untuk menangkap transaksi bernilai besar (&gt; $25,000) secara continuous monitoring / real-time.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Reference Footer -->
+  <footer class="bg-sand border-t hairline py-4 px-6 text-xs text-graphite text-center mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
+      <div>
+        <strong>Sumber Dokumen Rujukan:</strong> Alvin A. Arens, Randal J. Elder, Mark S. Beasley, Chris E. Hogan. <em>Auditing and Assurance Services: An Integrated Approach (18th Global Ed.)</em>, Pearson Education.
+      </div>
+      <div class="font-mono text-darkbrass font-semibold">
+        Bab 11, 12, 13, &amp; 17 Architecture Diagram Board
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script for Interactive Diagram Controls and State Management -->
+  <script>
+    // Tab and Diagram View Switchers
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        el.classList.remove('border-brass', 'text-navy');
+        el.classList.add('border-transparent', 'text-graphite');
+      });
+
+      var activeTab = document.getElementById(tabId);
+      if (activeTab) activeTab.classList.remove('hidden');
+
+      var activeNav = document.getElementById('nav-' + tabId);
+      if (activeNav) {
+        activeNav.classList.remove('border-transparent', 'text-graphite');
+        activeNav.classList.add('border-brass', 'text-navy');
+      }
+
+      if (tabId === 'tab-mus') {
+        setTimeout(calculateMUS, 50);
+      } else if (tabId === 'tab-variables') {
+        setTimeout(runVariablesSimulation, 50);
+      }
+    }
+
+    function switchDiagramView(viewId) {
+      // Ensure we are in diagrams tab
+      switchTab('tab-diagrams');
+
+      // Hide all diagram canvas blocks
+      document.querySelectorAll('.diagram-canvas-block').forEach(b => b.classList.add('hidden'));
+      var target = document.getElementById('view-' + viewId);
+      if (target) target.classList.remove('hidden');
+
+      // Update button styling
+      var subBtns = ['diag-audit', 'diag-it', 'diag-auto'];
+      subBtns.forEach(id => {
+        var topBtn = document.getElementById('top-btn-' + id);
+        var subBtn = document.getElementById('sub-btn-' + id);
+        if (id === viewId) {
+          if (topBtn) { topBtn.className = 'px-3 py-1.5 bg-brass text-navy font-semibold text-xs tracking-wider uppercase rounded shadow'; }
+          if (subBtn) { subBtn.className = 'px-3 py-1 bg-navy text-paper text-xs font-semibold rounded shadow-sm'; }
+        } else {
+          if (topBtn) { topBtn.className = 'px-3 py-1.5 bg-navyLight text-navy font-semibold text-xs tracking-wider uppercase rounded hover:bg-white shadow'; }
+          if (subBtn) { subBtn.className = 'px-3 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand'; }
+        }
+      });
+    }
+
+    function switchAutoTestingView(mode) {
+      document.getElementById('panel-svg-testdata').classList.add('hidden');
+      document.getElementById('panel-svg-parallel').classList.add('hidden');
+      document.getElementById('panel-svg-eam').classList.add('hidden');
+
+      var b1 = document.getElementById('btn-sub-auto-1');
+      var b2 = document.getElementById('btn-sub-auto-2');
+      var b3 = document.getElementById('btn-sub-auto-3');
+      b1.className = 'px-2.5 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand';
+      b2.className = 'px-2.5 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand';
+      b3.className = 'px-2.5 py-1 bg-white text-navy text-xs font-semibold rounded border hairline hover:bg-sand';
+
+      if (mode === 'test-data') {
+        document.getElementById('panel-svg-testdata').classList.remove('hidden');
+        b1.className = 'px-2.5 py-1 bg-navy text-paper text-xs font-semibold rounded';
+        inspectAutoDetail('testdata-input');
+      } else if (mode === 'parallel') {
+        document.getElementById('panel-svg-parallel').classList.remove('hidden');
+        b2.className = 'px-2.5 py-1 bg-navy text-paper text-xs font-semibold rounded';
+        inspectAutoDetail('parallel-auditor-prog');
+      } else {
+        document.getElementById('panel-svg-eam').classList.remove('hidden');
+        b3.className = 'px-2.5 py-1 bg-navy text-paper text-xs font-semibold rounded';
+        inspectAutoDetail('eam-module');
+      }
+    }
+
+    // Inspect Audit Flow Nodes (Diagram 1)
+    var auditNodeData = {
+      1: {
+        title: "Penetapan Risiko Awal (AAR & Inherent Risk)",
+        ref: "Bab 9 & Bab 13 Arens",
+        formula: "AAR (Acceptable Audit Risk) = 5% | IR (Inherent Risk) = 80%",
+        desc: "Auditor menetapkan tingkat kerelaan menerima salah saji material pada laporan keuangan yang telah diaudit (AAR) dan menilai kerentanan alami saldo akun terhadap salah saji sebelum mempertimbangkan pengendalian intern (IR)."
+      },
+      2: {
+        title: "Pemahaman Desain & Implementasi SPI",
+        ref: "Bab 12 Arens (Figure 12-1)",
+        formula: "Evaluasi 5 Komponen COSO & Prosedur Walkthrough",
+        desc: "Auditor mengumpulkan bukti desain pengendalian melalui flowcharts, internal control questionnaires, dan melakukan penelusuran (walkthrough) satu atau beberapa transaksi melalui sistem akuntansi untuk membuktikan implementasinya."
+      },
+      3: {
+        title: "Tests of Controls (TOC)",
+        ref: "Bab 13 & 15 Arens",
+        formula: "TER (Tolerable Exception Rate) vs EPER (Estimated Pop. Exception Rate)",
+        desc: "Menguji efektivitas operasi pengendalian internal untuk mendukung penilaian Control Risk (CR) di bawah tingkat maksimum. Jika pengendalian efektif (CR dinilai rendah), auditor dapat mengurangi luas pengujian substantif."
+      },
+      4: {
+        title: "Substantive Tests of Transactions (STOT)",
+        ref: "Bab 13 & 14 Arens",
+        formula: "Uji Akurasi, Keterjadian (Occurrence), dan Pisah Batas (Cutoff)",
+        desc: "Memverifikasi apakah nilai moneter transaksi yang dicatat dalam jurnal (seperti jurnal penjualan dan penerimaan kas) telah benar dan didukung dokumen sumber lengkap."
+      },
+      5: {
+        title: "Substantive Analytical Procedures (SAP)",
+        ref: "Bab 7 & 13 Arens",
+        formula: "Rasio Margin Kotor, Tren Saldo, dan Audit Data Analytics (ADA)",
+        desc: "Mengevaluasi kewajaran informasi keuangan dengan mempelajari hubungan logis antara data keuangan dan non-keuangan. Hasil memuaskan memungkinkan auditor menaikkan ARIA dan memperkecil sampel saldo."
+      },
+      6: {
+        title: "Evaluasi Hasil TOC & Konfirmasi CR Aktual",
+        ref: "Bab 12 Arens",
+        formula: "CR Revisi &le; CR Terencana",
+        desc: "Jika hasil TOC menunjukkan tingkat deviasi melebihi TER, auditor harus menaikkan taksiran CR ke tingkat yang lebih tinggi, yang secara otomatis memperkecil PDR dan memperbesar sampel pengujian rincian saldo."
+      },
+      7: {
+        title: "Komputasi Model Risiko Audit (PDR & ARIA)",
+        ref: "Bab 17 Arens (Tabel 17-2)",
+        formula: "PDR = AAR / (IR \u00D7 CR) \u2192 ARIA = f(PDR, SAP)",
+        desc: "Perhitungan kuantitatif risiko deteksi terencana (Planned Detection Risk / PDR). Nilai PDR dan keyakinan dari prosedur substantif lain menjadi dasar penetapan ARIA untuk pengujian rincian saldo."
+      },
+      8: {
+        title: "Tests of Details of Balances (TDB)",
+        ref: "Bab 17 Arens (Nonstatistical, MUS, Variables)",
+        formula: "Estimasi Salah Saji + Risiko Sampling \u2264 Tolerable Misstatement",
+        desc: "Pengujian langsung saldo akun dolar/rupiah melalui konfirmasi eksternal saldo piutang dan perhitungan fisik persediaan. Merupakan dasar penentuan apakah akun disajikan secara wajar."
+      }
+    };
+
+    function inspectAuditNode(id) {
+      for (var i = 1; i <= 8; i++) {
+        var el = document.getElementById('node-audit-' + i);
+        if (el) {
+          if (i === id) { el.classList.add('active'); }
+          else { el.classList.remove('active'); }
+        }
+      }
+      var d = auditNodeData[id];
+      var p = document.getElementById('audit-node-details');
+      if (p && d) {
+        p.innerHTML = `
+          <div class="flex justify-between items-baseline">
+            <span class="font-bold text-navy text-sm font-headline">${d.title}</span>
+            <span class="font-mono text-darkbrass font-semibold">${d.ref}</span>
+          </div>
+          <div class="p-2 bg-sand rounded font-mono text-[11px] text-navy font-semibold">${d.formula}</div>
+          <p class="text-graphite leading-relaxed">${d.desc}</p>
+        `;
+      }
+    }
+
+    // Inspect IT Hierarchy Nodes (Diagram 2)
+    var itData = {
+      cio: { title: "Chief Information Officer (CIO) / IT Manager", desc: "Bertanggung jawab atas manajemen keseluruhan fungsi sistem informasi, perencanaan strategis infrastruktur TI, penganggaran, dan koordinasi dengan komite audit. CIO tidak boleh memiliki otorisasi operasional pemrosesan transaksi harian." },
+      sec: { title: "Security Administrator", desc: "Mengelola hak izin akses fisik dan online (user ID, passwords, MFA, enkripsi, firewall) dan memantau log keamanan untuk mendeteksi pelanggaran. Terpisah dari staf pemrogram dan operator sistem." },
+      dev: { title: "Systems Development", desc: "Mencakup analis sistem dan programmer yang bertanggung jawab merancang dan memodifikasi aplikasi perangkat lunak berdasarkan persetujuan tertulis pengguna dan manajemen." },
+      analyst: { title: "Systems Analyst", desc: "Menjembatani pengguna departemen bisnis dengan staf pemrograman untuk merumuskan spesifikasi kebutuhan sistem baru atau perubahan aplikasi." },
+      programmers: { title: "Programmers", desc: "Menulis dan memodifikasi baris kode instruksi komputer. Memiliki hak READ dan CHANGE pada program uji (test libraries), namun HANYA memiliki hak READ-ONLY pada program live production untuk mencegah modifikasi tidak sah." },
+      ops: { title: "Operations Function", desc: "Menjalankan jadwal pemrosesan batch harian dan memantau konsol komputer untuk mendeteksi malfungsi sistem. Diawasi oleh production schedule yang telah disetujui." },
+      operators: { title: "Computer Operators", desc: "Memiliki hak READ dan RUN pada software live aplikasi untuk memproses data transaksi. Operator DILARANG memiliki akses ke source code atau modul pemrograman aplikasi." },
+      netadmin: { title: "Network Administrator", desc: "Mengelola koneksi jaringan lokal (LAN), jaringan luas (WAN), VPN, server cloud, dan prosedur backup berkala di lokasi terpisah (off-site storage)." },
+      datacontrol: { title: "Data Control Group", desc: "Kelompok independen yang memverifikasi keakuratan batch totals sebelum dan sesudah pemrosesan sistem, mendistribusikan laporan ke departemen pengguna, dan menindaklanjuti file pengecualian (error logs)." },
+      io: { title: "Data Input/Output Control Clerk", desc: "Membandingkan total kontrol input (financial totals, hash totals, record count) dengan hasil output pemrosesan komputer untuk memastikan tidak ada transaksi yang hilang atau tercatat ganda." },
+      dba: { title: "Database Administrator (DBA)", desc: "Mengatur arsitektur database bersama, menjaga integritas kamus data (data dictionary), dan membatasi izin akses antar modul yang tidak kompatibel." }
+    };
+
+    function inspectItNode(key) {
+      var d = itData[key];
+      var p = document.getElementById('it-node-details');
+      if (p && d) {
+        p.innerHTML = `
+          <div class="font-bold text-navy text-sm font-headline">${d.title}</div>
+          <p class="text-graphite leading-relaxed">${d.desc}</p>
+        `;
+      }
+    }
+
+    // Inspect Automated Testing Details (Diagram 3)
+    var autoData = {
+      'testdata-input': { title: "Test Data Approach: Input Data Transaksi Uji", desc: "Auditor merancang data uji berisi transaksi valid dan tidak valid (misal: order kredit melampaui limit, nomor akun pelanggan tidak terdaftar). Tujuannya menguji apakah sistem aplikasi klien secara konsisten menolak data yang salah dan menerima data yang benar." },
+      'testdata-program': { title: "Test Data: Program Aplikasi Klien", desc: "Data uji diproses secara langsung menggunakan salinan resmi program aplikasi produksi milik klien di bawah pengawasan ketat auditor." },
+      'testdata-predicted': { title: "Auditor-Predicted Results", desc: "Sebelum pemrosesan dimulai, auditor telah menghitung secara manual dan mendokumentasikan hasil yang diharapkan untuk setiap transaksi uji." },
+      'testdata-compare': { title: "Auditor Makes Comparisons", desc: "Auditor membandingkan output aktual sistem klien dengan hasil prediksi independen. Bila terdapat ketidaksesuaian, hal tersebut merupakan bukti adanya kelemahan pengendalian otomatis." },
+      'parallel-auditor-prog': { title: "Parallel Simulation: Generalized Audit Software (GAS)", desc: "Auditor menggunakan software independen (seperti ACL, IDEA, atau script Python/SQL) untuk memprogram ulang logika pengendalian aplikasi yang sedang diuji (misal: recalculating aging piutang atau pencocokan faktur 3-way match)." },
+      'parallel-compare': { title: "Automated Comparison: Exception Report", desc: "Software auditor membandingkan output file klien dengan output auditor. Setiap perbedaan nilai rupiah atau salah saji klasifikasi secara otomatis dicatat dalam laporan pengecualian (exception report)." },
+      'eam-module': { title: "Embedded Audit Module (EAM)", desc: "Modul audit berupa baris kode khusus yang disisipkan secara permanen di dalam sistem aplikasi klien. Modul ini mengidentifikasi dan menyalin transaksi yang memenuhi kriteria tertentu (misal: pembelian > $25.000 atau jurnal manual tidak biasa) secara real-time dan berkelanjutan." }
+    };
+
+    function inspectAutoDetail(key) {
+      var d = autoData[key];
+      var p = document.getElementById('auto-node-details');
+      if (p && d) {
+        p.innerHTML = `
+          <div class="font-bold text-navy text-sm font-headline">${d.title}</div>
+          <p class="text-graphite leading-relaxed">${d.desc}</p>
+        `;
+      }
+    }
+
+    // Page initialization
+    window.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide) window.lucide.createIcons();
+      inspectAuditNode(1);
+      inspectItNode('cio');
+      inspectAutoDetail('testdata-input');
+      calcRiskDynamics();
+      initSteps();
+      showOptionDetail(1);
+    });
+  </script>
+</body>
+</html>
