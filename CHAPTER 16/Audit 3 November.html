@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Anatomi Audit Siklus Penjualan - PT Nusantara Usaha Niaga</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --border-color: #475569;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-green: #10b981;
+            --accent-red: #f43f5e;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header-title h1 {
+            font-size: 1.6rem;
+            color: var(--accent-cyan);
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .badge-client {
+            background-color: rgba(56, 189, 248, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Navigasi Tab */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Grid Metrics Summary */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--accent-cyan);
+        }
+
+        .metric-card.green::before { background-color: var(--accent-green); }
+        .metric-card.red::before { background-color: var(--accent-red); }
+        .metric-card.amber::before { background-color: var(--accent-amber); }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .metric-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .metric-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Layout Utama Interactive Panel */
+        .panel-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .panel-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-box h3 {
+            font-size: 1.1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* SVG Isometric Visualizer */
+        .svg-container {
+            width: 100%;
+            height: auto;
+            background-color: #0b1120;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            padding: 10px;
+        }
+
+        /* Tabel Data */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #0f172a;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        tr:hover {
+            background-color: var(--bg-card-hover);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .bg-green { background-color: rgba(16, 185, 129, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+        .bg-red { background-color: rgba(244, 63, 94, 0.15); color: var(--accent-red); border: 1px solid var(--accent-red); }
+        .bg-amber { background-color: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+
+        /* Interactive Controls */
+        .control-group {
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-cyan);
+        }
+
+        .ajp-details {
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .opinion-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px dashed var(--border-color);
+            margin-top: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .opinion-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <div class="header">
+        <div class="header-title">
+            <h1>Anatomi Audit Siklus Penjualan & Penagihan</h1>
+            <p>Pengujian Substantif Transaksi (STOT) & Evaluasi Materialitas (Arens Ch. 14 / SA 320 / SA 700)</p>
+        </div>
+        <div class="badge-client">Klien: PT Nusantara Usaha Niaga (2023)</div>
+    </div>
+
+    <!-- Ringkasan Metrik Kunci -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-label">Planning Materiality (PM)</div>
+            <div class="metric-value" id="val-pm">Rp 125,0M</div>
+            <div class="metric-sub">1,0% x Total Aset (Rp 12,50 Miliar)</div>
+        </div>
+        <div class="metric-card amber">
+            <div class="metric-label">Tolerable Error (TE)</div>
+            <div class="metric-value" id="val-te">Rp 75,0M</div>
+            <div class="metric-sub">Performance Materiality (60% x PM)</div>
+        </div>
+        <div class="metric-card red">
+            <div class="metric-label">Total Temuan Salah Saji</div>
+            <div class="metric-value" id="val-total-error">Rp 700,0M</div>
+            <div class="metric-sub">3 Sampel Pelanggaran Substantif</div>
+        </div>
+        <div class="metric-card green" id="card-opinion">
+            <div class="metric-label">Proyeksi Opini Audit</div>
+            <div class="metric-value" id="val-opinion">WTP</div>
+            <div class="metric-sub" id="sub-opinion">Jika Manajemen Membukukan AJP</div>
+        </div>
+    </div>
+
+    <!-- Navigasi Tab -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-anatomy')">1. Mesin Anatomi 8 Fungsi Bisnis</button>
+        <button class="tab-btn" onclick="switchTab('tab-stot')">2. Matriks Pengujian Sampel (STOT / MUS)</button>
+        <button class="tab-btn" onclick="switchTab('tab-ajp')">3. Simulator AJP & Rekonsiliasi Saldo</button>
+    </div>
+
+    <!-- TAB 1: ANATOMI MESIN AUDIT (ISOMETRIC SVG) -->
+    <div id="tab-anatomy" class="tab-content active">
+        <div class="panel-grid">
+            <div class="card-box">
+                <h3>Visualisasi Mesin Presisi Audit (Arens Ch. 14 Metafora)</h3>
+                <div class="svg-container">
+                    <svg viewBox="0 0 800 420" width="100%" height="100%">
+                        <!-- Base Plate Isometric -->
+                        <polygon points="400,60 750,210 400,360 50,210" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+                        <polygon points="50,210 400,360 400,380 50,230" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+                        <polygon points="750,210 400,360 400,380 750,230" fill="#090d16" stroke="#334155" stroke-width="1"/>
+
+                        <!-- Rel 8 Fungsi Bisnis (Rails) -->
+                        <path d="M 200,140 L 550,290" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6,4"/>
+                        <path d="M 250,120 L 600,270" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6,4"/>
+
+                        <!-- Station 1: Order & Credit Approval -->
+                        <g transform="translate(180, 110)">
+                            <ellipse cx="0" cy="0" rx="25" ry="14" fill="#3b82f6" opacity="0.8"/>
+                            <rect x="-15" y="-30" width="30" height="25" fill="#1d4ed8" rx="3"/>
+                            <text x="0" y="-35" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">1-2. Order & Kredit</text>
+                        </g>
+
+                        <!-- Station 2: Shipping & 3-Way Match Gantry -->
+                        <g transform="translate(320, 170)">
+                            <!-- Gantry Frame -->
+                            <line x1="-30" y1="0" x2="-30" y2="-60" stroke="#10b981" stroke-width="4"/>
+                            <line x1="30" y1="0" x2="30" y2="-60" stroke="#10b981" stroke-width="4"/>
+                            <line x1="-35" y1="-60" x2="35" y2="-60" stroke="#10b981" stroke-width="5"/>
+                            <!-- Optical Scanner Head -->
+                            <rect x="-12" y="-55" width="24" height="15" fill="#059669" rx="2"/>
+                            <polygon points="0,-40 -15,0 15,0" fill="rgba(16, 185, 129, 0.2)"/>
+                            <text x="0" y="-70" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">3-4. Shipping & Billing (3-Way Match)</text>
+                        </g>
+
+                        <!-- Station 3: Cash Receipts & Write-off Vault -->
+                        <g transform="translate(480, 240)">
+                            <rect x="-20" y="-25" width="40" height="35" fill="#f43f5e" rx="4" stroke="#fbbf24" stroke-width="2"/>
+                            <circle cx="0" cy="-8" r="6" fill="#881337"/>
+                            <text x="0" y="-35" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">5-8. Kas & Write-off Vault</text>
+                        </g>
+
+                        <!-- Menara Kalibrasi Materialitas (SA 320 Tower) -->
+                        <g transform="translate(620, 120)">
+                            <rect x="-15" y="-80" width="30" height="100" fill="#334155" stroke="#475569" rx="2"/>
+                            <!-- Indicator Level TE -->
+                            <line x1="-20" y1="-30" x2="20" y2="-30" stroke="#fbbf24" stroke-width="3"/>
+                            <text x="25" y="-27" fill="#fbbf24" font-size="9" font-weight="bold">TE (Rp 75M)</text>
+                            <!-- Indicator Level PM -->
+                            <line x1="-20" y1="-65" x2="20" y2="-65" stroke="#38bdf8" stroke-width="3"/>
+                            <text x="25" y="-62" fill="#38bdf8" font-size="9" font-weight="bold">PM (Rp 125M)</text>
+                            <text x="0" y="30" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">Menara Kalibrasi SA 320</text>
+                        </g>
+
+                        <!-- Flow Annotations -->
+                        <text x="400" y="330" fill="#94a3b8" font-size="11" text-anchor="middle">Jalur Aliran Transaksi Penjualan Bersih (Rp 12.250 Miliar Unadjusted)</text>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="card-box">
+                <h3>8 Fungsi Bisnis (Arens Ch. 14)</h3>
+                <ul style="list-style: none; font-size: 0.85rem; color: var(--text-muted);">
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-cyan);">1. Menerima Pesanan Pelanggan:</strong> Pembentukan *Customer Order*.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-cyan);">2. Persetujuan Kredit:</strong> Otorisasi batas kredit sebelum pengiriman.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-green);">3. Pengiriman Barang:</strong> Penerbitan *Bill of Lading* (BL).</li>
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-green);">4. Penagihan & Pencatatan:</strong> Penerbitan *Sales Invoice* & jurnal.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-amber);">5. Pemrosesan Penerimaan Kas:</strong> Jurnal Kas & *Remittance*.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-amber);">6. Pemrosesan Retur Penjualan:</strong> *Credit Memo* & penerimaan gudang.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-red);">7. Penghapusan Piutang Tak Tertagih:</strong> Otorisasi sah pejabat.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color:var(--accent-purple);">8. Penyisihan Piutang Ragu-ragu:</strong> Beban cadangan kerugian.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: MATRIKS PENGUJIEN SAMPEL (STOT) -->
+    <div id="tab-stot" class="tab-content">
+        <div class="card-box">
+            <h3>Hasil Pengujian Substantif atas Transaksi (STOT / MUS Sampling)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No. Sampel</th>
+                        <th>Dokumen & Pelanggan</th>
+                        <th>Nilai Transaksi</th>
+                        <th>Asersi & Temuan Lapangan</th>
+                        <th>Pelanggaran Standar</th>
+                        <th>Status AJP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>S-01</strong></td>
+                        <td>SI-2023-8101 / BL-0941<br><small style="color:var(--text-muted);">PT Cahaya Abadi</small></td>
+                        <td>Rp 85.000.000</td>
+                        <td>3-Way Match Cocok (*Order*, BL, & Invoice Sesuai)</td>
+                        <td><span class="status-badge bg-green">Tidak Ada</span></td>
+                        <td><span class="status-badge bg-green">Valid (No AJP)</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>S-02</strong></td>
+                        <td>SI-2023-8550 / BL-1102<br><small style="color:var(--text-muted);">PT Surya Kencana</small></td>
+                        <td>Rp 210.000.000</td>
+                        <td>Barang dikirim 18 Nov 2023, namun belum dicatat/dibuatkan faktur akhir tahun (*Unbilled Shipment*).</td>
+                        <td><span class="status-badge bg-red">Completeness</span></td>
+                        <td><span class="status-badge bg-red">AJP-1 (Wajib)</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>S-03</strong></td>
+                        <td>SI-2023-8891 / BL-0012<br><small style="color:var(--text-muted);">PT Megah Sentosa</small></td>
+                        <td>Rp 340.000.000</td>
+                        <td>Faktur diakui 30 Des 2023, pengiriman baru terjadi 4 Jan 2024 (*Premature Revenue Cutoff*).</td>
+                        <td><span class="status-badge bg-red">Occurrence & Cutoff</span></td>
+                        <td><span class="status-badge bg-red">AJP-2 (Wajib)</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>S-04</strong></td>
+                        <td>SI-2023-8205 / BL-1010<br><small style="color:var(--text-muted);">PT Utama Graha</small></td>
+                        <td>Rp 150.000.000</td>
+                        <td>Penghapusan piutang tanpa persetujuan Direksi. Indikasi *lapping*/penutupan kas.</td>
+                        <td><span class="status-badge bg-amber">Authorization & Fraud (SA 240)</span></td>
+                        <td><span class="status-badge bg-red">AJP-3 (Wajib)</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 3: SIMULATOR AJP & REKONSILIASI -->
+    <div id="tab-ajp" class="tab-content">
+        <div class="panel-grid">
+            <div class="card-box">
+                <h3>Panel Kontrol Respon Manajemen atas AJP</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+                    Centang AJP di bawah ini jika Manajemen PT Nusantara Usaha Niaga <strong>menerima dan membukukan</strong> koreksi audit:
+                </p>
+
+                <div class="control-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chk-ajp1" onchange="calculateAuditImpact()" checked>
+                        <div>
+                            <strong>[AJP-1] Unbilled Shipment (Rp 210.000.000)</strong>
+                            <div class="ajp-details">(Dr) Piutang Usaha Rp 210M / (Cr) Penjualan Bersih Rp 210M</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chk-ajp2" onchange="calculateAuditImpact()" checked>
+                        <div>
+                            <strong>[AJP-2] Premature Revenue Cutoff (Rp 340.000.000)</strong>
+                            <div class="ajp-details">(Dr) Penjualan Bersih Rp 340M / (Cr) Piutang Usaha Rp 340M</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chk-ajp3" onchange="calculateAuditImpact()" checked>
+                        <div>
+                            <strong>[AJP-3] Pembalikan Unauthorized Write-off (Rp 150.000.000)</strong>
+                            <div class="ajp-details">(Dr) Piutang Usaha Rp 150M / (Cr) Cadangan Kerugian Piutang Rp 150M</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="card-box">
+                <h3>Dampak Terhadap Opini Audit (SA 700 / SA 705)</h3>
+                
+                <div style="font-size: 0.88rem; margin-bottom: 12px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <span style="color:var(--text-muted);">Sisa Salah Saji Unadjusted:</span>
+                        <strong id="txt-unadjusted-error">Rp 0</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <span style="color:var(--text-muted);">Batas Performance Materiality (TE):</span>
+                        <strong>Rp 75.000.000</strong>
+                    </div>
+                </div>
+
+                <div id="box-opinion-display" class="opinion-box" style="background-color: rgba(16, 185, 129, 0.1); border-color: var(--accent-green);">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">PROYEKSI OPINI AUDITOR INDEPENDEN</div>
+                    <div class="opinion-title" id="txt-opinion-title" style="color: var(--accent-green);">WAJAR TANPA PENGEQUALIAN (WTP)</div>
+                    <div style="font-size: 0.78rem; margin-top: 6px; color: var(--text-muted);" id="txt-opinion-desc">
+                        Seluruh salah saji material telah dikoreksi. Sisa salah saji di bawah ambang batas materialitas.
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; font-size: 0.85rem;">
+                    <h4 style="color: var(--accent-cyan); margin-bottom: 8px;">Dampak Terhadap Saldo Laporan Keuangan:</h4>
+                    <p style="margin-bottom: 4px;"><strong>Piutang Usaha (Audited):</strong> <span id="txt-audited-ar">Rp 2.870.000.000</span></p>
+                    <p><strong>Penjualan Bersih (Audited):</strong> <span id="txt-audited-sales">Rp 12.120.000.000</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function calculateAuditImpact() {
+            const ajp1 = document.getElementById('chk-ajp1').checked;
+            const ajp2 = document.getElementById('chk-ajp2').checked;
+            const ajp3 = document.getElementById('chk-ajp3').checked;
+
+            let unadjustedError = 0;
+            if (!ajp1) unadjustedError += 210000000;
+            if (!ajp2) unadjustedError += 340000000;
+            if (!ajp3) unadjustedError += 150000000;
+
+            // Base Unadjusted Balances
+            let arUnadjusted = 2850000000;
+            let salesUnadjusted = 12250000000;
+
+            // Audited Calculations based on accepted AJPs
+            let auditedAr = arUnadjusted + (ajp1 ? 210000000 : 0) - (ajp2 ? 340000000 : 0) + (ajp3 ? 150000000 : 0);
+            let auditedSales = salesUnadjusted + (ajp1 ? 210000000 : 0) - (ajp2 ? 340000000 : 0);
+
+            // Update UI Displays
+            document.getElementById('txt-unadjusted-error').innerText = "Rp " + unadjustedError.toLocaleString('id-ID');
+            document.getElementById('txt-audited-ar').innerText = "Rp " + auditedAr.toLocaleString('id-ID');
+            document.getElementById('txt-audited-sales').innerText = "Rp " + auditedSales.toLocaleString('id-ID');
+
+            const opBox = document.getElementById('box-opinion-display');
+            const opTitle = document.getElementById('txt-opinion-title');
+            const opDesc = document.getElementById('txt-opinion-desc');
+            const valOpinion = document.getElementById('val-opinion');
+            const subOpinion = document.getElementById('sub-opinion');
+
+            const TE = 75000000; // Performance Materiality
+
+            if (unadjustedError === 0) {
+                opBox.style.backgroundColor = "rgba(16, 185, 129, 0.1)";
+                opBox.style.borderColor = "var(--accent-green)";
+                opTitle.style.color = "var(--accent-green)";
+                opTitle.innerText = "WAJAR TANPA PENGEQUALIAN (WTP)";
+                opDesc.innerText = "Seluruh salah saji material telah dikoreksi oleh manajemen.";
+                valOpinion.innerText = "WTP";
+                subOpinion.innerText = "Seluruh AJP Diterima";
+            } else if (unadjustedError <= TE) {
+                opBox.style.backgroundColor = "rgba(251, 191, 36, 0.1)";
+                opBox.style.borderColor = "var(--accent-amber)";
+                opTitle.style.color = "var(--accent-amber)";
+                opTitle.innerText = "WAJAR TANPA PENGEQUALIAN (WTP - UNADJUSTED OK)";
+                opDesc.innerText = "Sisa salah saji tidak material (di bawah Tolerable Error Rp 75M).";
+                valOpinion.innerText = "WTP";
+                subOpinion.innerText = "Sisa Salah Saji < TE";
+            } else {
+                opBox.style.backgroundColor = "rgba(244, 63, 94, 0.1)";
+                opBox.style.borderColor = "var(--accent-red)";
+                opTitle.style.color = "var(--accent-red)";
+                opTitle.innerText = "WAJAR DENGAN PENGEQUALIAN (QUALIFIED) / ADVERSE";
+                opDesc.innerText = "Sisa salah saji (Rp " + (unadjustedError/1000000).toFixed(0) + "M) melampaui TE (Rp 75M) & PM (Rp 125M). Dampak material!";
+                valOpinion.innerText = "MODIFIED";
+                subOpinion.innerText = "Sisa Salah Saji > TE";
+            }
+        }
+
+        // Initialize display on load
+        calculateAuditImpact();
+    </script>
+</body>
+</html>
